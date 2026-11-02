@@ -1,0 +1,69 @@
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { readdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { ROOT, json } from './lib.mjs';
+
+// Exercise the installed native loader without running a model or changing settings.
+const child = spawn('codex', ['app-server', '--stdio'], { stdio: ['pipe', 'pipe', 'pipe'] });
+const pending = new Map();
+let nextId = 0;
+let stderr = '';
+child.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-4000); });
+const failPending = (error) => {
+  for (const request of pending.values()) request.reject(error);
+  pending.clear();
+};
+child.on('error', failPending);
+child.on('exit', (code) => failPending(new Error(`Codex exited (${code}): ${stderr}`)));
+const lines = createInterface({ input: child.stdout });
+lines.on('line', (line) => {
+  let response;
+  try { response = JSON.parse(line); } catch { return; }
+  const request = pending.get(response.id);
+  if (!request) return;
+  pending.delete(response.id);
+  if (response.error) request.reject(new Error(JSON.stringify(response.error)));
+  else request.resolve(response.result);
+});
+const request = (method, params) => new Promise((resolve, reject) => {
+  const id = ++nextId;
+  pending.set(id, { resolve, reject });
+  child.stdin.write(`${JSON.stringify({ id, method, params })}\n`);
+});
+const timer = setTimeout(() => {
+  failPending(new Error(`Native discovery timed out: ${stderr}`));
+  child.kill('SIGTERM');
+}, 30_000);
+
+try {
+  const manifest = await json(path.join(ROOT, 'plugin.json'));
+  await request('initialize', { clientInfo: { name: 'res-sky-host-check', version: manifest.version } });
+  child.stdin.write(`${JSON.stringify({ method: 'initialized', params: {} })}\n`);
+  const response = await request('skills/list', { cwds: [ROOT], forceReload: true });
+  const selected = response.data.flatMap((group) => group.skills)
+    .filter((skill) => skill.path.includes(`/res-sky-private/res-sky-shopify/${manifest.version}/`));
+  const expected = (await readdir(path.join(ROOT, 'skills')))
+    .map((name) => `res-sky-shopify:${name}`).sort();
+  const discovered = selected.map((skill) => skill.name).sort();
+  const relevantErrors = response.data.flatMap((group) => group.errors ?? [])
+    .filter((error) => JSON.stringify(error).includes('/res-sky-private/'));
+  if (JSON.stringify(expected) !== JSON.stringify(discovered) || relevantErrors.length ||
+      selected.some((skill) => skill.enabled !== true)) {
+    throw new Error(JSON.stringify({ expected, discovered, relevantErrors, enabled: selected.map((s) => s.enabled) }));
+  }
+  const result = { check: 'Codex native skills/list', status: 'passed', date: new Date().toISOString(),
+    plugin: 'res-sky-shopify@res-sky-private', version: manifest.version, skills: discovered,
+    allEnabled: true, pluginErrors: 0, modelInvoked: false,
+    boundary: 'Native loader discovery; does not establish an authenticated model task or Shopify behavior.' };
+  await writeFile(path.join(ROOT, 'evals/results/codex-host.json'), `${JSON.stringify(result, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+} catch (error) {
+  process.stderr.write(`${error.message}\n`);
+  process.exitCode = 1;
+} finally {
+  clearTimeout(timer);
+  lines.close();
+  child.stdin.end();
+  child.kill('SIGTERM');
+}

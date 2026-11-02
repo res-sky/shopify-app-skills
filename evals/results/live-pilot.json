@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-25",
+  "scope": "User-approved development preview and confirmed local development database",
+  "preview": {
+    "startup": "passed: ready and watching",
+    "tlsEndpoint": "https://localhost:3458",
+    "themeEndpoint": "http://127.0.0.1:9293",
+    "configuredExtensionsBuilt": true,
+    "themeCheck": "Completed with an OrphanedSnippet warning",
+    "databaseMigrationsApplied": 1,
+    "databaseTarget": "Local PostgreSQL development database, confirmed by user",
+    "leftRunning": true
+  },
+  "functionTests": {
+    "command": "pnpm run test:functions:deterministic",
+    "status": "passed",
+    "customDiscount": { "passed": 3, "failed": 0 },
+    "shippingDiscount": { "passed": 3, "failed": 0 },
+    "boundary": "Existing local suites; live cart and activation effects not tested"
+  },
+  "browser": {
+    "themeHomepage": "Rendered",
+    "themeProductPage": "Rendered; expected product heading reached visible condition",
+    "customWidgetDelivery": "Not established by the inspected product-page DOM",
+    "embeddedAdmin": "Blocked: blank frame and empty body after approved startup, ordinary login flow and fresh reload",
+    "rootCause": "Unconfirmed",
+    "hydrationWarning": "Observed on local login page with an automation overlay outside body; may be a tooling artifact, not an established production defect",
+    "pickerCancellation": "Not run: embedded UI unavailable",
+    "savedSettingEndToEnd": "Not run live",
+    "applicationSecurityChecksDisabled": false
+  },
+  "sourceChanges": {
+    "productRepository": "Clean before and after pilot; no source edits",
+    "plugin": "Private 0.1.1 adds effective-startup preflight, diagnostic redaction, real app-readiness and suitable-networking guidance"
+  },
+  "retention": "Sanitized summary and screenshots only; no signed iframe query values, GraphiQL keys, cookies or credentials retained in these source receipts",
+  "publication": "No production deployment or public plugin submission"
+}

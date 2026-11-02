@@ -1,0 +1,14 @@
+{
+  "name": "res-sky-private",
+  "owner": {
+    "name": "Mix Systems"
+  },
+  "plugins": [
+    {
+      "name": "res-sky-shopify",
+      "version": "0.1.2",
+      "source": "./dist/claude",
+      "description": "Shopify app development workflows for coding agents, from prerequisites and design through implementation, testing, and review."
+    }
+  ]
+}

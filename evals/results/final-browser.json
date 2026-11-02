@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-25",
+  "command": "PLAYWRIGHT_CHANNEL=chrome npm run test:e2e",
+  "scope": "Controlled local pilot; simulated admin picker; no live Shopify",
+  "stats": {
+    "total": 4,
+    "expected": 4,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "files": [
+    {
+      "fileName": "pilot.spec.mjs",
+      "stats": {
+        "total": 4,
+        "expected": 4,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      }
+    }
+  ]
+}

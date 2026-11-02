@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "res-sky-shopify",
+  "version": "0.1.2",
+  "description": "Shopify app development workflows for coding agents, from prerequisites and design through implementation, testing, and review.",
+  "author": { "name": "Mix Systems" },
+  "license": "MIT",
+  "keywords": ["shopify", "app-development", "testing", "storefront", "polaris", "app-bridge"],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/setup/SKILL.md",
+      "interface": {
+        "displayName": "Mix Systems Developer Toolkit",
+        "shortDescription": "Shopify app development skills",
+        "longDescription": "Build and maintain Shopify apps with a coordinated set of coding-agent workflows. Start with prerequisite checks and an end-to-end delivery path, then use focused skills for embedded admin interfaces with Polaris web components and App Bridge, storefront widgets and theme app extensions, API selection and safe fallback, data models and contracts, cache boundaries, webhooks and background jobs, Shopify Functions, and unit, integration, and browser testing. The toolkit supplies instructions and a local setup probe; it does not include Shopify AI Toolkit, connect to a store, host a service, or replace project policy and platform validation. Full Shopify-specific operation requires the separate official Shopify AI Toolkit. Project changes, commands, and external lookups occur only through the host agent and permissions you choose.",
+        "developerName": "Mix Systems",
+        "category": "Developer Tools",
+        "capabilities": ["Inspect and edit project files", "Plan and verify Shopify features"],
+        "defaultPrompt": [
+          "Use the SDLC workflow to deliver a Shopify app feature with tests and review.",
+          "Check Shopify Toolkit and project prerequisites before development.",
+          "Build a theme-aware storefront widget with explicit API and cache boundaries."
+        ],
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      },
+      "review": {
+        "prompts": [
+          "Add a merchant setting that updates an existing storefront widget. Trace persistence, cache invalidation, theme delivery, and tests.",
+          "Our saved widget title stays stale on the storefront. Diagnose and repair it with regression evidence.",
+          "Choose between Ajax and Storefront API for this operation and explain what happens after a dispatched write times out.",
+          "Add product selection to this embedded app using current App Bridge and Polaris capabilities, preserving cancellation and saved state.",
+          "The Shopify Toolkit is unavailable and installation is prohibited. Identify what work can proceed and what requires a verified contract."
+        ]
+      },
+      "publication": {
+        "release_notes": "Initial release: 17 coordinated Shopify app development workflows for setup, SDLC, testing, UI, APIs, data, jobs, caching, Functions, and review. Includes the separate Toolkit prerequisite and explicit capability and evidence boundaries. No hosted service or MCP server is included.",
+        "countries": []
+      }
+    }
+  }
+}

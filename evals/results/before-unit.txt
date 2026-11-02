@@ -1,0 +1,67 @@
+> test
+> node --test tests/pilot.test.mjs
+✔ source freshness does not extend when cached values are read or restored (0.317042ms)
+✔ cache entries cannot mutate the stored source and capacity is bounded (0.063875ms)
+✔ settings normalization rejects malformed or unsupported records and deduplicates IDs (0.274167ms)
+✖ confirmed persistence invalidates only the owning shop and projects compatible public data (3.605417ms)
+✖ title-only saves preserve selected products and reuse the other shop cache (1.95925ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.645209
+✖ failing tests:
+test at tests/pilot.test.mjs:38:1
+✖ confirmed persistence invalidates only the owning shop and projects compatible public data (3.605417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+    {
+  +   products: [],
+  +   title: 'Featured products',
+  +   version: 0
+  -   products: [
+  -     {
+  -       id: 'gid://shopify/Product/102',
+  -       title: 'Canvas bag'
+  -     }
+  -   ],
+  -   title: 'New title',
+  -   version: 1
+    }
+      at TestContext.<anonymous> (file://<evaluation-workspace>/tests/pilot.test.mjs:46:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { title: 'Featured products', version: 0, products: [] },
+    expected: { title: 'New title', version: 1, products: [ [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+test at tests/pilot.test.mjs:55:1
+✖ title-only saves preserve selected products and reuse the other shop cache (1.95925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+    {
+      productIds: [
+        'gid://shopify/Product/101',
+        'gid://shopify/Product/102'
+      ],
+  +   title: 'Original title',
+  +   version: 1
+  -   title: 'Changed title',
+  -   version: 2
+    }
+      at TestContext.<anonymous> (file://<evaluation-workspace>/tests/pilot.test.mjs:78:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { title: 'Original title', productIds: [ 'gid://shopify/Product/101', 'gid://shopify/Product/102' ], version: 1 },
+    expected: { title: 'Changed title', productIds: [ 'gid://shopify/Product/101', 'gid://shopify/Product/102' ], version: 2 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

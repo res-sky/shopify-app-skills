@@ -1,0 +1,21 @@
+{
+  "name": "res-sky-private",
+  "interface": {
+    "displayName": "Mix Systems Developer Toolkit"
+  },
+  "plugins": [
+    {
+      "name": "res-sky-shopify",
+      "version": "0.1.2",
+      "source": {
+        "source": "local",
+        "path": "./dist/openai"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

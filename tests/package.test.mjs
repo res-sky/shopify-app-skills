@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+import { build } from '../scripts/build.mjs';
+import { ROOT, json } from '../scripts/lib.mjs';
+import { validateBuild, validatePackage } from '../scripts/validate.mjs';
+
+test('both hosts ship the same complete skill/resource source', async () => {
+  await build();
+  const result = await validateBuild();
+  assert.equal(result.openai.skills.length, 17);
+  assert.deepEqual(result.claude.skills, result.openai.skills);
+  assert(result.openai.skills.includes('sdlc'));
+  assert(result.openai.skills.includes('setup'));
+});
+
+test('OpenAI listing targets all supported countries', async () => {
+  const manifest = await json(path.join(ROOT, 'plugin.json'));
+  assert.deepEqual(manifest.extensions['com.openai'].publication.countries, []);
+});
+
+async function copiedPackage(t) {
+  const directory = await mkdtemp(path.join(tmpdir(), 'rss-package-test-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await cp(path.join(ROOT, 'dist/openai'), directory, { recursive: true });
+  return directory;
+}
+
+test('validation rejects a package resource that escapes containment', async (t) => {
+  const directory = await copiedPackage(t);
+  const file = path.join(directory, 'plugin.json');
+  const data = await json(file); data.extensions['com.openai'].interface.logo = './../outside.svg';
+  await writeFile(file, JSON.stringify(data));
+  await assert.rejects(validatePackage(directory), /cannot traverse/);
+});
+
+test('validation rejects broken local skill resources', async (t) => {
+  const directory = await copiedPackage(t);
+  await rm(path.join(directory, 'references/cache.md'));
+  await assert.rejects(validatePackage(directory), /ENOENT/);
+});
+
+test('validation detects duplicate YAML keys instead of accepting a different instruction contract', async (t) => {
+  const directory = await copiedPackage(t);
+  const file = path.join(directory, 'skills/setup/SKILL.md');
+  const text = await readFile(file, 'utf8');
+  await writeFile(file, text.replace('name: setup', 'name: setup\nname: changed'));
+  await assert.rejects(validatePackage(directory), /unique|map keys|Map keys/i);
+});
+
+test('validation rejects metadata drift between portable and compatibility manifests', async (t) => {
+  const directory = await copiedPackage(t);
+  const file = path.join(directory, '.codex-plugin/plugin.json');
+  const data = await json(file); data.version = '9.0.0';
+  await writeFile(file, JSON.stringify(data));
+  await assert.rejects(validatePackage(directory), /Compatibility version differs/);
+});
+
+test('a host cannot silently ship a different shared workflow from the maintained source', async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'rss-host-parity-test-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  for (const resource of ['dist', 'skills', 'references', 'plugin.json']) {
+    await cp(path.join(ROOT, resource), path.join(directory, resource), { recursive: true });
+  }
+  const file = path.join(directory, 'dist/claude/references/workflow.md');
+  await writeFile(file, `${await readFile(file, 'utf8')}\nAn unreviewed divergent rule.\n`);
+  await assert.rejects(validateBuild(directory), /Stale claude resource/);
+});
