@@ -19,13 +19,13 @@ The toolkit is independent of Shopify, OpenAI, and Anthropic. It does not claim 
 
 ## Build and validate
 
-The source package requires Node.js 24+ and Python 3 for deterministic ZIP creation. The release archives contain the skills, shared references, package manifests, artwork, README, notice, and MIT license; authoring tools, fixtures, evaluation results, tests, and dependencies are excluded.
+The source package requires Node.js 24+, the pinned pnpm version, and Python 3 for deterministic ZIP creation. The release archives contain the skills, shared references, package manifests, artwork, README, notice, and MIT license; authoring tools, fixtures, evaluation results, tests, and dependencies are excluded.
 
 ```sh
-npm ci
-npm run check
-npm run test:e2e
-npm run package
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm run test:e2e
+pnpm run package
 ```
 
 The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same 17 skills and stable technical identifier, `res-sky-shopify`.

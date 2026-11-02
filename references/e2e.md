@@ -43,6 +43,11 @@ Keep deterministic controlled journeys suitable for routine CI and scoped live
 checks separate where environment/credentials require it. If live evidence is
 required but unavailable, keep that obligation visible and continue other checks.
 
+Bind retained browser evidence to the tested source: record the commit when
+available, otherwise say the run used an uncommitted tree. If relevant code
+changes after the run, rerun the affected journey before using it as completion
+evidence.
+
 Sources:
 [Playwright best practices](https://playwright.dev/docs/best-practices);
 [isolation](https://playwright.dev/docs/browser-contexts);

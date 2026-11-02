@@ -2,6 +2,7 @@
   "name": "res-sky-shopify",
   "version": "0.1.2",
   "private": true,
+  "packageManager": "pnpm@11.19.0",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=24" },
@@ -10,7 +11,7 @@
     "validate": "node scripts/validate.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
-    "check": "npm run build && npm run validate && npm test",
+    "check": "pnpm run build && pnpm run validate && pnpm run test",
     "package": "node scripts/package.mjs",
     "doctor": "node skills/setup/scripts/doctor.mjs"
   },

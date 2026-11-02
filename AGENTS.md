@@ -7,7 +7,7 @@ consuming repository. Keep all released resources inside the plugin.
 `plugin.json` owns identity/version. `scripts/build.mjs` generates host layouts
 and UI metadata; edit their source instead of generated `dist/` files.
 
-Run `npm run check`, `npm run test:e2e`, and `npm run package` after relevant
+Run `pnpm run check`, `pnpm run test:e2e`, and `pnpm run package` after relevant
 changes. Tests must verify decisions or observable behavior, not exact prose.
 Record actual evidence and distinguish controlled fixtures from live Shopify.
 Keep platform identity verification and public submission status separate from
