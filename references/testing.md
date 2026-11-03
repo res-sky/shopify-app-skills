@@ -28,9 +28,14 @@ Control time for expiry/retries, isolate data/storage, restore mocks/globals/tim
 and clean up leaked asynchronous work. Use domain-shaped fixtures and readable
 counterexamples. Property tests extend meaningful examples, not arbitrary noise.
 
-TDD mode: name one observable behavior, demonstrate the intended failing case,
-implement the authorized behavior, verify it, then refactor under relevant checks.
-Do not add an unrelated architecture migration merely to make tests easier.
+TDD mode: work in vertical slices. Name one observable behavior, demonstrate
+the intended failing case, implement the smallest authorized change, verify it,
+then refactor under relevant checks before moving to the next behavior. Derive
+expected values from a contract, worked example, or fixture independent of the
+implementation; do not calculate expectations by calling the code under test
+or a helper that repeats its logic. Avoid bulk-writing tests for imagined
+behavior. Do not add an unrelated architecture migration merely to make tests
+easier.
 
 Run focused regression checks first and the affected required gates before
 completion. Fix in-scope failures, disclose unrelated failures and missing tools,

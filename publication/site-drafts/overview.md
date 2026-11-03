@@ -14,6 +14,8 @@ data contracts, database ownership, background jobs, caching and Functions.
 
 - **Setup:** check the capabilities and local tooling your task needs, recover
   missing tools and identify work that requires additional platform evidence.
+- **Feature plan:** scope a request into dependency-aware, verifiable slices
+  without starting implementation.
 - **SDLC:** coordinate an authorized feature or repair through implementation,
   tests, review and completion evidence.
 - **Testing and E2E:** choose meaningful checks, own isolated fixtures and
@@ -28,11 +30,12 @@ reports unavailable capabilities and supports explicitly selected limited mode.
 
 ## Release status
 
-The plugin package is prepared at version 0.1.2 under the MIT License. Package
-validation, 15 automated tests and four controlled-browser journeys against
-local fixtures have passed. The website pages and public store listings are
-not published. These checks do not certify every workflow, live permission,
-theme or API outcome.
+The source package is at version 0.1.3 under the MIT License. Version 0.1.2
+passed package validation, 16 automated tests and four controlled-browser
+journeys against local fixtures. Version 0.1.3 has not yet been packaged or
+validated. The website pages and public store listings are not published.
+These checks do not certify every workflow, live permission, theme or API
+outcome.
 
 This is an independent developer tool. Shopify's official documentation and
 Toolkit establish platform contracts; project policy and actual test results

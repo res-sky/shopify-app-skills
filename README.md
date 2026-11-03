@@ -5,6 +5,7 @@ Shopify app development skills for coding agents. The package combines an end-to
 ## Start with the task
 
 - **setup** checks local prerequisites and whether the current session has the Shopify capabilities the task needs.
+- **feature-plan** scopes a request and turns it into dependency-aware, verifiable implementation slices without implementing it.
 - **sdlc** coordinates an authorized feature or repair from repository discovery through implementation, tests, review, and delivery evidence.
 - **testing** and **e2e** help select and verify unit, integration, component, and browser coverage.
 - Focused skills cover Polaris web components, App Bridge, theme app extensions, Storefront and Ajax APIs, data contracts, queues, repositories, clients, cache boundaries, and Shopify Functions.
@@ -19,15 +20,16 @@ The toolkit is independent of Shopify, OpenAI, and Anthropic. It does not claim 
 
 ## Build and validate
 
-The source package requires Node.js 24+, the pinned pnpm version, and Python 3 for deterministic ZIP creation. The release archives contain the skills, shared references, package manifests, artwork, README, notice, and MIT license; authoring tools, fixtures, evaluation results, tests, and dependencies are excluded.
+The source package requires Node.js 24+, pnpm 11.19.0, and Python 3 for deterministic ZIP creation. The `packageManager` field pins pnpm for reproducible authoring. With Corepack, run `corepack enable` once, then use the pnpm commands below. Corepack is not bundled with Node.js 25 or newer, so install Corepack separately on those versions or install the pinned pnpm directly. To upgrade intentionally, use `corepack use pnpm@<version>` and then run `pnpm install` so the manifest and lockfile stay aligned. The release archives contain the skills, shared references, package manifests, artwork, README, notice, and MIT license; authoring tools, fixtures, evaluation results, tests, and dependencies are excluded.
 
 ```sh
+corepack enable
 pnpm install --frozen-lockfile
 pnpm run check
 pnpm run test:e2e
 pnpm run package
 ```
 
-The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same 17 skills and stable technical identifier, `res-sky-shopify`.
+The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same 18 skills and stable technical identifier, `res-sky-shopify`.
 
 See [validation evidence](docs/validation.md), [evaluation scenarios](docs/forward-test.md), and [release preparation](publication/README.md) for current checks and the remaining account and publication steps.

@@ -4,13 +4,14 @@ Shopify app development workflows for coding agents, from repository discovery a
 
 ## Start here
 
-Use **setup** to check task-specific prerequisites and Shopify Toolkit capabilities. Use **sdlc** for an authorized feature or repair through verification and review. Use **testing** or **e2e** when the task is specifically about test design or browser journeys. For bounded changes, choose the matching focused skill.
+Use **setup** to check task-specific prerequisites and Shopify Toolkit capabilities. Use **feature-plan** when you want a scoped plan or handoff without implementation; use **sdlc** for an authorized feature or repair through verification and review. Use **testing** or **e2e** when the task is specifically about test design or browser journeys. For bounded changes, choose the matching focused skill.
 
 Full Shopify-specific operation requires a working, separately installed [Shopify AI Toolkit](https://shopify.dev/docs/apps/build/ai-toolkit). The setup skill checks whether the current session can use the required capabilities and offers manual or authorized assisted recovery. Limited mode identifies which work is still possible and which decisions need a verified Shopify contract.
 
 ## Example tasks
 
 - “Add a merchant setting that updates our storefront widget. Trace persistence, cache invalidation, theme delivery, and tests.”
+- “Plan a new Shopify app feature as small, dependency-aware slices with acceptance and verification evidence.”
 - “Choose between Ajax and Storefront API for this cart operation and explain how to recover if a write times out.”
 - “Add product selection to this embedded app with App Bridge and Polaris, preserving cancel and saved-state behavior.”
 
@@ -22,6 +23,6 @@ The toolkit is independent of Shopify and is not sponsored or endorsed by Shopif
 
 ## Skills and shared resources
 
-The 17 skills are under `skills/<name>/SKILL.md`. Shared rules and recipes are under `references/`; relative resource links resolve from the skill file, so install the complete package. Existing project policy, framework contracts, and supported platform versions determine project-specific placement and checks.
+The 18 skills are under `skills/<name>/SKILL.md`. Shared rules and recipes are under `references/`; relative resource links resolve from the skill file, so install the complete package. Existing project policy, framework contracts, and supported platform versions determine project-specific placement and checks.
 
 This package is distributed under the MIT License. Copyright (c) 2026 RES SKY LTD. See `LICENSE` for the complete terms.

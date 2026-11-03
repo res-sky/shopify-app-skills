@@ -6,7 +6,7 @@ This folder tracks package preparation. It is not itself part of either plugin a
 
 - Applied the MIT License with `Copyright (c) 2026 RES SKY LTD`.
 - Synchronized the OpenAI/Codex listing, Claude manifest, maintainer README, release README, notice, icon, and marketplace display label.
-- Prepared the 17 skills and their shared references for both hosts. The package is skills-only: no MCP server, hosted service, account system, credential store, checkout flow, hooks, or app bindings are included.
+- Prepared the 18 skills and their shared references for both hosts. Version 0.1.3 adds a plan-only Shopify feature workflow; the package is skills-only, with no MCP server, hosted service, account system, credential store, checkout flow, hooks, or app bindings.
 - Added a square 256 × 256 PNG listing icon and selected `./assets/logo.png` for both host packages. The current icon is retained; no dark icon or brand-color overrides are set.
 - The setup skill requires the separate official Shopify AI Toolkit for full Shopify-specific operation and includes a read-only local probe plus explicit limited-mode guidance.
 - Country targeting is set to all supported countries for OpenAI with `publication.countries: []`. Claude's documented plugin manifest has no per-plugin country field; if the directory portal presents a target setting, select all supported countries there.

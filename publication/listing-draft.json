@@ -10,7 +10,7 @@
         "category": "Developer Tools",
         "capabilities": ["Inspect and edit project files", "Plan and verify Shopify features"],
         "defaultPrompt": [
-          "Use the SDLC workflow to deliver a Shopify app feature with tests and review.",
+          "Plan a Shopify app feature into scoped, testable implementation slices.",
           "Check Shopify Toolkit and project prerequisites before development.",
           "Build a theme-aware storefront widget with explicit API and cache boundaries."
         ],
@@ -27,7 +27,7 @@
         ]
       },
       "publication": {
-        "release_notes": "Initial release: 17 coordinated Shopify app development workflows for setup, SDLC, testing, UI, APIs, data, jobs, caching, Functions, and review. Includes the separate Toolkit prerequisite and explicit capability and evidence boundaries. No hosted service or MCP server is included."
+        "release_notes": "Version 0.1.3 adds standalone Shopify feature planning and clearer vertical-slice testing guidance to the 18-workflow toolkit. Includes the separate Toolkit prerequisite and explicit capability and evidence boundaries. No hosted service or MCP server is included."
       }
     }
   }

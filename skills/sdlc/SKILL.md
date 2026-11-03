@@ -5,7 +5,7 @@ description: "Coordinate an end-to-end Shopify app feature or repair through imp
 
 # SDLC
 
-Read [shared workflow](../../references/workflow.md) and [delivery coordination](../../references/sdlc.md). Use the [Toolkit preflight](../../references/toolkit.md) before platform-dependent work.
+Read [shared workflow](../../references/workflow.md) and [delivery coordination](../../references/sdlc.md). Use the [Toolkit preflight](../../references/toolkit.md) before platform-dependent work. For a plan-only request, use feature-plan and stop before implementation.
 
 Determine the requested completion target and reuse settled context, plans, and authorization. Resolve only material gaps; select the smallest route that can establish the outcome.
 
