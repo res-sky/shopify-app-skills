@@ -32,4 +32,4 @@ pnpm run package
 
 The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same 18 skills and stable technical identifier, `res-sky-shopify`.
 
-See [validation evidence](docs/validation.md), [evaluation scenarios](docs/forward-test.md), and [release preparation](publication/README.md) for current checks and the remaining account and publication steps.
+See [validation evidence](docs/validation.md), [evaluation scenarios](docs/forward-test.md), [private semantic releases](docs/releasing.md), and [release preparation](publication/README.md) for current checks and the remaining account and publication steps.
