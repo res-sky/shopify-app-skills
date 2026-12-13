@@ -1,23 +1,21 @@
 import { execFileSync } from 'node:child_process';
-
-const baselineTag = 'v0.1.3';
-const baselineVersion = '0.1.3';
+import { RELEASE_BASELINE_TAG, RELEASE_BASELINE_VERSION } from './release.constants.ts';
 
 function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
 try {
-  git('merge-base', '--is-ancestor', baselineTag, 'HEAD');
+  git('merge-base', '--is-ancestor', RELEASE_BASELINE_TAG, 'HEAD');
 } catch {
-  throw new Error(`Release baseline ${baselineTag} is missing or not in this branch's history. Create and push it at c17286e5cbea613fc09d7f0486aabe60f3477845 before releasing.`);
+  throw new Error(`Release baseline ${RELEASE_BASELINE_TAG} is missing or not in this branch's history. Create and push it at c17286e5cbea613fc09d7f0486aabe60f3477845 before releasing.`);
 }
 
 for (const file of ['package.json', 'plugin.json']) {
-  const contents = JSON.parse(git('show', `${baselineTag}:${file}`));
-  if (contents.version !== baselineVersion) {
-    throw new Error(`${baselineTag}:${file} must have version ${baselineVersion}; found ${contents.version}.`);
+  const contents = JSON.parse(git('show', `${RELEASE_BASELINE_TAG}:${file}`));
+  if (contents.version !== RELEASE_BASELINE_VERSION) {
+    throw new Error(`${RELEASE_BASELINE_TAG}:${file} must have version ${RELEASE_BASELINE_VERSION}; found ${contents.version}.`);
   }
 }
 
-process.stdout.write(`Release baseline ${baselineTag} is present and valid.\n`);
+process.stdout.write(`Release baseline ${RELEASE_BASELINE_TAG} is present and valid.\n`);

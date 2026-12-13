@@ -1,46 +1,6 @@
 import { readdir, readFile, lstat } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseDocument } from 'yaml';
-
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const setupHelperDirectory = path.join('skills', 'setup', 'scripts');
-
-export interface VersionedPackage {
-  version: string;
-}
-
-export interface PluginIdentity extends VersionedPackage {
-  name: string;
-  description: string;
-  author: { name: string };
-  license: string;
-}
-
-export interface OpenAiSettings {
-  requires_local_executor: boolean;
-  onboardingSkill?: string;
-  interface: {
-    displayName: string;
-    shortDescription: string;
-    longDescription: string;
-    developerName: string;
-    category: string;
-    capabilities: string[];
-    defaultPrompt: string[];
-    logo: string;
-    composerIcon: string;
-  };
-  publication: { release_notes: string; countries: string[] };
-  apps?: unknown;
-  hooks?: unknown;
-}
-
-export interface PluginManifest extends PluginIdentity {
-  $schema: string;
-  keywords: string[];
-  extensions: { 'com.openai': OpenAiSettings };
-}
 
 export const json = async <T>(file: string): Promise<T> => JSON.parse(await readFile(file, 'utf8'));
 export const isInside = (root: string, file: string) => {

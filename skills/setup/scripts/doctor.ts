@@ -4,8 +4,9 @@ import { lstat, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import type { CommandProbe, CommandReport, ProbeSurface, ProjectPackage } from './doctor.types.ts';
 
-const surfaces: Record<string, { commands: string[]; capabilities: string[] }> = {
+const surfaces: Record<string, ProbeSurface> = {
   general: { commands: ['node', 'git'], capabilities: ['documentation'] },
   app: { commands: ['node', 'git', 'shopify'], capabilities: ['documentation', 'app-configuration-validation'] },
   admin: { commands: ['node', 'git'], capabilities: ['documentation', 'admin-surface-validation'] },
@@ -45,7 +46,7 @@ function trustedExecutable(candidate: string, project: string) {
   }
 }
 
-export function probeCommand(command: string, project = process.cwd()) {
+export function probeCommand(command: string, project = process.cwd()): CommandReport {
   const projectRoot = realpathSync(project);
   const node = trustedExecutable(process.execPath, projectRoot);
   const paths = [node && path.dirname(node), ...(process.env.PATH ?? '').split(path.delimiter)]
@@ -89,7 +90,7 @@ async function findProjectShopifyCli(project: string) {
   return null;
 }
 
-export async function inspectProject(project: string, surface = 'general', probe = probeCommand) {
+export async function inspectProject(project: string, surface = 'general', probe: CommandProbe = probeCommand) {
   if (!Object.hasOwn(surfaces, surface)) throw new Error(`Unknown surface. Choose: ${Object.keys(surfaces).join(', ')}`);
   const directory = path.resolve(project);
   const projectStat = await stat(directory).catch((error: NodeJS.ErrnoException) => {
@@ -98,7 +99,7 @@ export async function inspectProject(project: string, surface = 'general', probe
   });
   if (!projectStat?.isDirectory()) throw new Error(`Project directory does not exist: ${directory}`);
 
-  let pkg: { engines?: unknown; packageManager?: string; scripts?: Record<string, string> } | null = null;
+  let pkg: ProjectPackage | null = null;
   try {
     const metadata = await readFile(path.join(directory, 'package.json'), 'utf8');
     pkg = JSON.parse(metadata);

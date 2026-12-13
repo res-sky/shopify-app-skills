@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ROOT, json } from '../scripts/lib.ts';
+import { ROOT } from '../scripts/lib.constants.ts';
+import { json } from '../scripts/lib.ts';
 import { recoverRelease } from '../scripts/recover-release.ts';
 import { prepare } from '../scripts/semantic-release-prepare.ts';
 
@@ -158,6 +159,17 @@ test('release recovery for an existing tag', async (t) => {
     github.tagObject = 'different-tag-object';
     await assert.rejects(recoverRelease({ tag, source, request: github.request, buildAssets }), /differs from GitHub/);
     assert.deepEqual(github.writes, []);
+  });
+
+  await t.test('refuses the version baseline and non-stable tags before contacting GitHub', async () => {
+    for (const invalidTag of ['v0.1.3', 'v0.3.0-rc.1', 'v00.3.0']) {
+      await assert.rejects(recoverRelease({
+        tag: invalidTag,
+        source,
+        request: () => assert.fail('Invalid tags must not reach the release API'),
+        buildAssets,
+      }), /existing stable toolkit release tag/);
+    }
   });
 
   await t.test('rebuilds an older tagged release using the plugin ID from that tag', async () => {

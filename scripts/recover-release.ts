@@ -6,52 +6,34 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { ROOT } from './lib.constants.ts';
+import { PACKAGE_HOSTS } from './package.constants.ts';
+import type {
+  AssetBuild,
+  GitHubMethod,
+  GitHubRelease,
+  GitHubRequest,
+  GitHubRequestOptions,
+  RecoverReleaseOptions,
+  ReleaseAsset,
+  TaggedSource,
+} from './recover-release.types.ts';
+import { PACKAGE_IDENTIFIER_PATTERN, RELEASE_BASELINE_TAG, RELEASE_CHECKSUM_FILE } from './release.constants.ts';
 
-const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const baseline = 'v0.1.3';
-const checksumFile = 'checksums.json';
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-interface ReleaseAsset {
-  id: number;
-  name: string;
-  state: string;
-  size: number;
-  digest?: string | null;
-}
-
-interface GitHubRelease {
-  id: number;
-  tag_name: string;
-  draft: boolean;
-  body?: string | null;
-  html_url: string;
-}
-
-interface GitHubRequestOptions {
-  data?: Buffer | Record<string, unknown>;
-  upload?: boolean;
-  binary?: boolean;
-  contentType?: string;
-}
-
-type GitHubMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
-type GitHubRequest = <T>(method: GitHubMethod, endpoint: string, options?: GitHubRequestOptions) => Promise<T>;
-type TaggedSource = { tagObject: string; commit: string; packageName: string; notes: string };
-type AssetBuild = { commit: string; version: string; notes: string; names: string[] };
-
 function releaseVersion(tag: string) {
-  if (!/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag) || tag === baseline) {
-    throw new Error(`Choose an existing stable toolkit release tag other than the ${baseline} baseline.`);
+  if (!/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag) || tag === RELEASE_BASELINE_TAG) {
+    throw new Error(`Choose an existing stable toolkit release tag other than the ${RELEASE_BASELINE_TAG} baseline.`);
   }
   return tag.slice(1);
 }
 
 function expectedZips(packageName: string, version: string) {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(packageName ?? '')) {
+  if (!PACKAGE_IDENTIFIER_PATTERN.test(packageName ?? '')) {
     throw new Error('The tagged source has an invalid plugin name.');
   }
-  return ['claude', 'openai'].map((host) => `${packageName}-${host}-${version}.zip`);
+  return PACKAGE_HOSTS.map((host) => `${packageName}-${host}-${version}.zip`);
 }
 
 async function list<T>(request: GitHubRequest, endpoint: string) {
@@ -74,7 +56,7 @@ function matchesDigest(asset: ReleaseAsset | undefined, bytes: number, digest: s
 }
 
 async function verifyInventory(request: GitHubRequest, assets: ReleaseAsset[], zipNames: string[]) {
-  const checksums = matchingAssets(assets, checksumFile);
+  const checksums = matchingAssets(assets, RELEASE_CHECKSUM_FILE);
   if (checksums?.state !== 'uploaded') throw new Error('Release is missing its checksum inventory.');
   const contents = await request<Buffer>('GET', `/releases/assets/${checksums.id}`, { binary: true });
   const inventory: { filename: string; bytes: number; sha256: string }[] = JSON.parse(contents.toString('utf8'));
@@ -89,12 +71,7 @@ async function verifyInventory(request: GitHubRequest, assets: ReleaseAsset[], z
   }
 }
 
-export async function recoverRelease({ tag, source, request, buildAssets }: {
-  tag: string;
-  source: TaggedSource;
-  request: GitHubRequest;
-  buildAssets: (input: AssetBuild) => Promise<Map<string, Buffer>>;
-}) {
+export async function recoverRelease({ tag, source, request, buildAssets }: RecoverReleaseOptions) {
   const version = releaseVersion(tag);
   const zipNames = expectedZips(source.packageName, version);
   const ref = await request<{ object: { sha: string } }>('GET', `/git/ref/tags/${tag}`);
@@ -110,7 +87,7 @@ export async function recoverRelease({ tag, source, request, buildAssets }: {
   }
 
   const notes = release?.body?.trim() || source.notes;
-  const names = [...zipNames, checksumFile];
+  const names = [...zipNames, RELEASE_CHECKSUM_FILE];
   const assets = await buildAssets({ commit: source.commit, version, notes, names });
   if (assets.size !== names.length || names.some((name) => !assets.has(name))) {
     throw new Error('Rebuilt release is missing a required asset.');
@@ -127,7 +104,7 @@ export async function recoverRelease({ tag, source, request, buildAssets }: {
     if (matchesDigest(match, bytes.length, sha256(bytes))) continue;
     if (match) await request('DELETE', `/releases/assets/${match.id}`);
     await request('POST', `${endpoint}/assets?name=${encodeURIComponent(name)}`, {
-      upload: true, data: bytes, contentType: name === checksumFile ? 'application/json' : 'application/zip',
+      upload: true, data: bytes, contentType: name === RELEASE_CHECKSUM_FILE ? 'application/json' : 'application/zip',
     });
   }
   const uploaded = await list<ReleaseAsset>(request, `${endpoint}/assets`);
@@ -180,7 +157,7 @@ function taggedSource(tag: string): TaggedSource {
   const tagRef = `refs/tags/${tag}`;
   const tagObject = git('rev-parse', '--verify', tagRef);
   const commit = git('rev-parse', '--verify', `${tagRef}^{commit}`);
-  git('merge-base', '--is-ancestor', baseline, commit);
+  git('merge-base', '--is-ancestor', RELEASE_BASELINE_TAG, commit);
   git('merge-base', '--is-ancestor', commit, 'refs/remotes/origin/main');
   const { name: packageName }: { name: string } = JSON.parse(git('show', `${commit}:plugin.json`));
   const notes = `Recovered release from tagged commit ${commit}.\n\n${git('show', '-s', '--format=%s', commit)}`;
