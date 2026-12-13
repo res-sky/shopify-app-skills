@@ -7,3 +7,6 @@ export interface RpcResponse {
 export interface SkillListResponse {
   data: { skills: { name: string; path: string; enabled: boolean }[]; errors?: unknown[] }[];
 }
+
+export type DiscoverCodexSkillsParams = { cwd: string; version: string; env?: NodeJS.ProcessEnv };
+export type DiscoverCodexSkills = (params: DiscoverCodexSkillsParams) => Promise<SkillListResponse>;

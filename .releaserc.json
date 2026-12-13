@@ -4,6 +4,7 @@
   "plugins": [
     "@semantic-release/commit-analyzer",
     "@semantic-release/release-notes-generator",
+    "./scripts/semantic-release-pull-requests.ts",
     "./scripts/semantic-release-prepare.ts",
     [
       "@semantic-release/github",

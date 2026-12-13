@@ -162,7 +162,7 @@ const taggedSource = (tag: string): TaggedSource => {
   git('merge-base', '--is-ancestor', RELEASE_BASELINE_TAG, commit);
   git('merge-base', '--is-ancestor', commit, 'refs/remotes/origin/main');
   const { name: packageName }: { name: string } = JSON.parse(git('show', `${commit}:plugin.json`));
-  const notes = `Recovered release from tagged commit ${commit}.\n\n${git('show', '-s', '--format=%s', commit)}`;
+  const notes = `Recovered release from tagged commit ${commit}.\n\n${git('show', '-s', '--format=%B', commit)}`;
   return { tagObject, commit, packageName, notes };
 };
 
