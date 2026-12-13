@@ -21,7 +21,7 @@ Full Shopify-specific operation requires a working, separately installed [Shopif
 
 ## What runs and what data is used
 
-This plugin contains instruction and reference files plus a local setup probe. It does not bundle Shopify AI Toolkit, provide a hosted service or MCP server, collect telemetry, or store credentials. When you invoke setup, its probe reads the selected project's `package.json` and runs local command version checks for the requested task. It does not install tools or edit project files, and it does not send results to Mix Systems. Other workflows may inspect or modify a repository, run commands, or use connected Shopify tools through your host agent according to the permissions you grant. The host and connected providers apply their own data handling and access policies.
+This plugin contains instruction and reference files plus a local setup probe. It does not bundle Shopify AI Toolkit, provide a hosted service or MCP server, collect telemetry, or store credentials. When you invoke setup, the probe reads the selected project's `package.json` and checks versions of trusted host commands. It reports a project-local Shopify CLI without running it. It does not install tools or edit project files, and it does not send results to Mix Systems. Other workflows may inspect or modify a repository, run commands, or use connected Shopify tools through your host agent according to the permissions you grant. The host and connected providers apply their own data handling and access policies.
 
 The toolkit is independent of Shopify and is not sponsored or endorsed by Shopify, OpenAI, or Anthropic. Its references point to canonical platform documentation; check the target project's supported versions and verify changes in its own environment.
 

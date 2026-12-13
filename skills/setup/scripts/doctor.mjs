@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { readFile, stat } from 'node:fs/promises';
+import { accessSync, constants, realpathSync, statSync } from 'node:fs';
+import { lstat, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -15,18 +16,73 @@ const surfaces = {
   'function-rust': { commands: ['node', 'git', 'shopify', 'cargo'], capabilities: ['documentation', 'function-target-validation'] },
 };
 
+function insideProject(project, location) {
+  const relative = path.relative(project, location);
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
+function trustedLocation(candidate, project) {
+  const workspaceBin = `${path.sep}node_modules${path.sep}.bin${path.sep}`;
+  if (!path.isAbsolute(candidate) || insideProject(project, candidate) || `${candidate}${path.sep}`.includes(workspaceBin)) return null;
+  try {
+    const location = realpathSync(candidate);
+    // Package-manager bins from an enclosing workspace are also project tools.
+    return insideProject(project, location) || `${location}${path.sep}`.includes(workspaceBin) ? null : location;
+  } catch {
+    return null;
+  }
+}
+
+function trustedExecutable(candidate, project) {
+  const location = trustedLocation(candidate, project);
+  if (!location) return null;
+  try {
+    accessSync(location, constants.X_OK);
+    return statSync(location).isFile() ? location : null;
+  } catch {
+    return null;
+  }
+}
+
 export function probeCommand(command, project = process.cwd()) {
-  const paths = [path.join(project, 'node_modules', '.bin'), process.env.PATH].filter(Boolean);
-  const result = spawnSync(command, ['--version'], {
-    cwd: project,
+  const projectRoot = realpathSync(project);
+  const node = trustedExecutable(process.execPath, projectRoot);
+  const paths = [node && path.dirname(node), ...(process.env.PATH ?? '').split(path.delimiter)]
+    .filter(Boolean).map((entry) => trustedLocation(entry, projectRoot)).filter(Boolean);
+  // Run native Windows executables directly. Batch shims require a shell.
+  const filename = process.platform === 'win32' ? `${command}.exe` : command;
+  const executable = command === 'node' ? node : paths
+    .map((entry) => trustedExecutable(path.join(entry, filename), projectRoot)).find(Boolean);
+  if (!executable) return { command, available: false, version: null, reason: 'trusted-command-not-found' };
+
+  const env = { PATH: paths.join(path.delimiter), SHOPIFY_CLI_NO_ANALYTICS: '1', SHOPIFY_CLI_NO_UPDATE_NOTIFIER: '1' };
+  for (const key of ['HOME', 'USERPROFILE', 'SystemRoot', 'WINDIR', 'LANG', 'LC_ALL']) {
+    if (process.env[key]) env[key] = process.env[key];
+  }
+  const result = spawnSync(executable, ['--version'], {
+    cwd: path.dirname(executable),
     encoding: 'utf8',
     timeout: 4000,
     shell: false,
-    env: { ...process.env, PATH: paths.join(path.delimiter), SHOPIFY_CLI_NO_ANALYTICS: '1', SHOPIFY_CLI_NO_UPDATE_NOTIFIER: '1' },
+    env,
   });
   return { command, available: !result.error && result.status === 0,
     version: result.status === 0 ? result.stdout.trim().split('\n')[0].slice(0, 160) : null,
     reason: result.error?.code ?? (result.status === 0 ? null : `exit-${result.status}`) };
+}
+
+async function findProjectShopifyCli(project) {
+  const names = process.platform === 'win32' ? ['shopify.cmd', 'shopify.exe', 'shopify'] : ['shopify'];
+  for (const name of names) {
+    const bin = path.join(project, 'node_modules', '.bin', name);
+    try {
+      const entry = await lstat(bin);
+      if (entry.isFile() || entry.isSymbolicLink()) return { path: bin, execution: 'not-run' };
+    } catch (error) {
+      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+    }
+  }
+  return null;
 }
 
 export async function inspectProject(project, surface = 'general', probe = probeCommand) {
@@ -46,6 +102,7 @@ export async function inspectProject(project, surface = 'general', probe = probe
     if (error instanceof SyntaxError) throw new Error('Project package.json cannot be parsed', { cause: error });
     if (error.code !== 'ENOENT') throw error;
   }
+  const shopifyCli = await findProjectShopifyCli(directory);
   const commands = surfaces[surface].commands.map((command) => probe(command, directory));
   return {
     localStatus: commands.every((item) => item.available) ? 'local-probes-passed' : 'missing-local-capability',
@@ -57,6 +114,7 @@ export async function inspectProject(project, surface = 'general', probe = probe
       packageManager: pkg?.packageManager ?? null,
       scripts: Object.keys(pkg?.scripts ?? {}),
       versionCompatibility: 'not-checked',
+      shopifyCli,
     },
     commands,
     toolkit: { state: 'unknown', requiredCapabilities: surfaces[surface].capabilities,

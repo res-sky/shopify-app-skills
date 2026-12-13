@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { inspectProject } from '../skills/setup/scripts/doctor.mjs';
 
 async function fixture(t) {
@@ -12,6 +14,37 @@ async function fixture(t) {
 }
 
 const available = (command) => ({ command, available: true, version: 'fixture', reason: null });
+
+test('version checks ignore project commands and report the local Shopify CLI', { skip: process.platform === 'win32' }, async (t) => {
+  const root = await fixture(t);
+  const project = path.join(root, 'project');
+  const projectBin = path.join(project, 'node_modules', '.bin');
+  const trustedBin = path.join(root, 'host-tools');
+  const alias = path.join(root, 'alias-to-project-bin');
+  await mkdir(projectBin, { recursive: true });
+  await mkdir(trustedBin);
+  await symlink(projectBin, alias);
+  for (const command of ['node', 'git', 'shopify']) {
+    await writeFile(path.join(projectBin, command), '#!/bin/sh\nprintf "project command ran\\n"\n', { mode: 0o755 });
+  }
+  await mkdir(path.join(project, 'tools'));
+  await symlink(path.join(projectBin, 'git'), path.join(trustedBin, 'git'));
+  const fallbackBin = path.join(root, 'host-fallback');
+  await mkdir(fallbackBin);
+  await writeFile(path.join(fallbackBin, 'git'), '#!/bin/sh\ntest -z "$DOCTOR_FIXTURE_SECRET" || exit 1\nprintf "host git\\n"\n', { mode: 0o755 });
+
+  const script = fileURLToPath(new URL('../skills/setup/scripts/doctor.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [script, '--project', project, '--surface', 'app'], {
+    cwd: project,
+    env: { ...process.env, PATH: ['tools', projectBin, alias, trustedBin, fallbackBin].join(path.delimiter), DOCTOR_FIXTURE_SECRET: 'private-fixture' },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 2, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.deepEqual(report.projectToolchain.shopifyCli, { path: path.join(projectBin, 'shopify'), execution: 'not-run' });
+  assert.deepEqual(report.commands.map(({ command, version }) => [command, version]), [['node', process.version], ['git', 'host git'], ['shopify', null]]);
+  assert.equal(report.commands[2].reason, 'trusted-command-not-found');
+});
 
 test('all local commands available never certifies current-chat Toolkit readiness', async (t) => {
   const directory = await fixture(t);

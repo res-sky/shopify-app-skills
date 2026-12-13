@@ -18,7 +18,7 @@ Full Shopify-specific operation requires the separate official [Shopify AI Toolk
 
 ## Runtime and data
 
-The toolkit contains instructions, reference files, and a read-only setup probe. It does not include a hosted service, MCP server, account system, telemetry service, or Shopify credentials. When you invoke setup, its probe reads the selected project's `package.json` and runs version checks for the local commands required by the selected task. The probe does not install tools, edit project files, or send its results to Mix Systems. Other workflows may read or change the repository, run commands, or use connected Shopify tools through the host agent and permissions you choose. Shopify, the agent host, and connected providers apply their own access and data rules.
+The toolkit contains instructions, reference files, and a read-only setup probe. It does not include a hosted service, MCP server, account system, telemetry service, or Shopify credentials. When you invoke setup, the probe reads the selected project's `package.json` and checks versions of trusted host commands. It reports a project-local Shopify CLI without running it. The probe does not install tools, edit project files, or send its results to Mix Systems. Other workflows may read or change the repository, run commands, or use connected Shopify tools through the host agent and permissions you choose. Shopify, the agent host, and connected providers apply their own access and data rules.
 
 The toolkit is independent of Shopify, OpenAI, and Anthropic. It does not claim their endorsement or replace their documentation, platform validation, or your project's standards.
 
