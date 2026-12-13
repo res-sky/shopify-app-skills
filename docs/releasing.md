@@ -108,8 +108,8 @@ plugin ID in the tagged manifest determines the archive names, so `v0.2.0`
 keeps its original `res-sky-shopify`
 prefix and releases with the new ID use `shopify-app-skills`. An existing draft
 keeps its release ID and notes. If no draft exists, recovery opens one and
-records the tagged commit and its full message in the notes. It keeps valid assets, replaces any
-incomplete or mismatched copies on the draft, and verifies both ZIPs against
+records the tagged commit and its full message in the notes. It keeps valid
+assets, replaces incomplete or mismatched copies on the draft, and verifies both ZIPs against
 `checksums.json` before publishing. Other draft attachments are left in place.
 
 If recovery stops partway through, dispatch it again with the same tag. A

@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.repository_id == '1443589899' && github.event.repository.private && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1443589899' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -82,6 +82,7 @@ jobs:
 
       - name: Select the published package pair
         id: published
+        if: github.event.repository.private
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RECOVER_TAG: ${{ inputs.recover_tag }}
@@ -108,7 +109,7 @@ jobs:
 
   verify-published-packages:
     needs: release
-    if: needs.release.outputs.tag != ''
+    if: github.event.repository.private && needs.release.outputs.tag != ''
     runs-on: ubuntu-latest
     outputs:
       receipt_sha256: ${{ steps.stage.outputs.digest }}
@@ -140,7 +141,7 @@ jobs:
 
   publish-private-marketplace:
     needs: [release, verify-published-packages]
-    if: needs.verify-published-packages.result == 'success' && (vars.TOOLKIT_PRIVATE_MARKETPLACE != 'false' || inputs.sync_marketplace)
+    if: github.event.repository.private && needs.verify-published-packages.result == 'success' && (vars.TOOLKIT_PRIVATE_MARKETPLACE != 'false' || inputs.sync_marketplace)
     runs-on: ubuntu-latest
     permissions:
       contents: write
