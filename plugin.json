@@ -36,7 +36,7 @@
         ]
       },
       "publication": {
-        "release_notes": "Ships the compiled setup probe as standard Node.js ESM and fixes invocation through symlinked paths.",
+        "release_notes": "Ships the setup probe with typed function signatures and packages it as standalone Node.js ESM for Claude Code and Codex.",
         "countries": []
       }
     }
