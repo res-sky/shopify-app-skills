@@ -4,9 +4,9 @@ import { json } from './lib.ts';
 import type { PluginManifest, VersionedPackage } from './lib.types.ts';
 import { packageReleases } from './package.ts';
 import { PACKAGE_VERSION_PATTERN } from './release.constants.ts';
-import type { PrepareContext } from './semantic-release-prepare.types.ts';
+import type { Prepare } from './semantic-release-prepare.types.ts';
 
-export async function prepare(_pluginConfig: unknown, context: PrepareContext) {
+export const prepare: Prepare = async (_pluginConfig, context) => {
   const version = context.nextRelease?.version;
   if (typeof version !== 'string' || !PACKAGE_VERSION_PATTERN.test(version)) throw new Error(`Invalid semantic-release version: ${version}`);
   const notes = context.nextRelease?.notes;
@@ -30,4 +30,4 @@ export async function prepare(_pluginConfig: unknown, context: PrepareContext) {
     await copyFile(path.join(artifacts, filename), path.join(artifacts, `release-${host}.zip`));
   }
   context.logger.log(`Prepared Claude and Codex plugin packages for v${version}: ${inventory.length} archives.`);
-}
+};

@@ -14,64 +14,66 @@ import type {
   GitHubRelease,
   GitHubRequest,
   GitHubRequestOptions,
-  RecoverReleaseOptions,
+  MatchesDigestParams,
+  RecoverRelease,
   ReleaseAsset,
   TaggedSource,
+  VerifyInventoryParams,
 } from './recover-release.types.ts';
 import { PACKAGE_IDENTIFIER_PATTERN, RELEASE_BASELINE_TAG, RELEASE_CHECKSUM_FILE } from './release.constants.ts';
 
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-function releaseVersion(tag: string) {
+const releaseVersion = (tag: string) => {
   if (!/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag) || tag === RELEASE_BASELINE_TAG) {
     throw new Error(`Choose an existing stable toolkit release tag other than the ${RELEASE_BASELINE_TAG} baseline.`);
   }
   return tag.slice(1);
-}
+};
 
-function expectedZips(packageName: string, version: string) {
+const expectedZips = (packageName: string, version: string) => {
   if (!PACKAGE_IDENTIFIER_PATTERN.test(packageName ?? '')) {
     throw new Error('The tagged source has an invalid plugin name.');
   }
   return PACKAGE_HOSTS.map((host) => `${packageName}-${host}-${version}.zip`);
-}
+};
 
-async function list<T>(request: GitHubRequest, endpoint: string) {
+const list = async <T>(request: GitHubRequest, endpoint: string) => {
   const entries: T[] = [];
   for (let page = 1; ; page++) {
     const batch = await request<T[]>('GET', `${endpoint}?per_page=100&page=${page}`);
     entries.push(...batch);
     if (batch.length < 100) return entries;
   }
-}
+};
 
-function matchingAssets(assets: ReleaseAsset[], name: string): ReleaseAsset | undefined {
+const matchingAssets = (assets: ReleaseAsset[], name: string): ReleaseAsset | undefined => {
   const matches = assets.filter((asset) => asset.name === name);
   if (matches.length > 1) throw new Error(`More than one release asset has the name ${name}.`);
   return matches[0];
-}
+};
 
-function matchesDigest(asset: ReleaseAsset | undefined, bytes: number, digest: string) {
+const matchesDigest = ({ asset, bytes, digest }: MatchesDigestParams) => {
   return asset?.state === 'uploaded' && asset.size === bytes && asset.digest === `sha256:${digest}`;
-}
+};
 
-async function verifyInventory(request: GitHubRequest, assets: ReleaseAsset[], zipNames: string[]) {
+const verifyInventory = async ({ request, assets, zipNames }: VerifyInventoryParams) => {
   const checksums = matchingAssets(assets, RELEASE_CHECKSUM_FILE);
   if (checksums?.state !== 'uploaded') throw new Error('Release is missing its checksum inventory.');
   const contents = await request<Buffer>('GET', `/releases/assets/${checksums.id}`, { binary: true });
   const inventory: { filename: string; bytes: number; sha256: string }[] = JSON.parse(contents.toString('utf8'));
-  if (!Array.isArray(inventory) || inventory.length !== 2 || !matchesDigest(checksums, contents.length, sha256(contents))) {
+  if (!Array.isArray(inventory) || inventory.length !== 2 || !matchesDigest({ asset: checksums, bytes: contents.length, digest: sha256(contents) })) {
     throw new Error('Release checksum inventory could not be verified.');
   }
   for (const name of zipNames) {
     const item = inventory.find(({ filename }) => filename === name);
-    if (!item || !matchesDigest(matchingAssets(assets, name), item.bytes, item.sha256)) {
+    if (!item || !matchesDigest({ asset: matchingAssets(assets, name), bytes: item.bytes, digest: item.sha256 })) {
       throw new Error(`Release asset failed checksum verification: ${name}`);
     }
   }
-}
+};
 
-export async function recoverRelease({ tag, source, request, buildAssets }: RecoverReleaseOptions) {
+export const recoverRelease: RecoverRelease = async ({ tag, source, request, buildAssets }) => {
   const version = releaseVersion(tag);
   const zipNames = expectedZips(source.packageName, version);
   const ref = await request<{ object: { sha: string } }>('GET', `/git/ref/tags/${tag}`);
@@ -82,7 +84,7 @@ export async function recoverRelease({ tag, source, request, buildAssets }: Reco
   let [release] = matches;
   if (release && !release.draft) {
     const assets = await list<ReleaseAsset>(request, `/releases/${release.id}/assets`);
-    await verifyInventory(request, assets, zipNames);
+    await verifyInventory({ request, assets, zipNames });
     return { status: 'already-published', release };
   }
 
@@ -101,7 +103,7 @@ export async function recoverRelease({ tag, source, request, buildAssets }: Reco
   const existing = await list<ReleaseAsset>(request, `${endpoint}/assets`);
   for (const [name, bytes] of assets) {
     const match = matchingAssets(existing, name);
-    if (matchesDigest(match, bytes.length, sha256(bytes))) continue;
+    if (matchesDigest({ asset: match, bytes: bytes.length, digest: sha256(bytes) })) continue;
     if (match) await request('DELETE', `/releases/assets/${match.id}`);
     await request('POST', `${endpoint}/assets?name=${encodeURIComponent(name)}`, {
       upload: true, data: bytes, contentType: name === RELEASE_CHECKSUM_FILE ? 'application/json' : 'application/zip',
@@ -109,17 +111,17 @@ export async function recoverRelease({ tag, source, request, buildAssets }: Reco
   }
   const uploaded = await list<ReleaseAsset>(request, `${endpoint}/assets`);
   for (const [name, bytes] of assets) {
-    if (!matchesDigest(matchingAssets(uploaded, name), bytes.length, sha256(bytes))) {
+    if (!matchesDigest({ asset: matchingAssets(uploaded, name), bytes: bytes.length, digest: sha256(bytes) })) {
       throw new Error(`Draft release asset failed checksum verification: ${name}`);
     }
   }
-  await verifyInventory(request, uploaded, zipNames);
+  await verifyInventory({ request, assets: uploaded, zipNames });
   release = await request<GitHubRelease>('PATCH', endpoint, { data: { draft: false, make_latest: 'legacy' } });
   if (release.draft || release.tag_name !== tag) throw new Error(`GitHub did not publish the release for ${tag}.`);
   return { status: 'published', release };
-}
+};
 
-function githubRequest(repository: string, token: string): GitHubRequest {
+const githubRequest = (repository: string, token: string): GitHubRequest => {
   return async <T>(method: GitHubMethod, endpoint: string, options: GitHubRequestOptions = {}): Promise<T> => {
     const { data, upload, binary, contentType } = options;
     const base = upload ? 'https://uploads.github.com' : 'https://api.github.com';
@@ -147,13 +149,13 @@ function githubRequest(repository: string, token: string): GitHubRequest {
     if (binary) return Buffer.from(await response.arrayBuffer()) as T;
     return (response.status === 204 ? undefined : await response.json()) as T;
   };
-}
+};
 
-function git(...args: string[]) {
+const git = (...args: string[]) => {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
-}
+};
 
-function taggedSource(tag: string): TaggedSource {
+const taggedSource = (tag: string): TaggedSource => {
   const tagRef = `refs/tags/${tag}`;
   const tagObject = git('rev-parse', '--verify', tagRef);
   const commit = git('rev-parse', '--verify', `${tagRef}^{commit}`);
@@ -162,9 +164,9 @@ function taggedSource(tag: string): TaggedSource {
   const { name: packageName }: { name: string } = JSON.parse(git('show', `${commit}:plugin.json`));
   const notes = `Recovered release from tagged commit ${commit}.\n\n${git('show', '-s', '--format=%s', commit)}`;
   return { tagObject, commit, packageName, notes };
-}
+};
 
-async function buildTaggedAssets({ commit, version, notes, names }: AssetBuild) {
+const buildTaggedAssets = async ({ commit, version, notes, names }: AssetBuild) => {
   const scratch = await mkdtemp(path.join(tmpdir(), 'rss-release-recovery-'));
   try {
     const archive = path.join(scratch, 'source.tar');
@@ -190,7 +192,7 @@ async function buildTaggedAssets({ commit, version, notes, names }: AssetBuild) 
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
-}
+};
 
 if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const { values: { tag } } = parseArgs({ options: { tag: { type: 'string' } } });

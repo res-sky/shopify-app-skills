@@ -33,3 +33,19 @@ export interface PluginManifest extends PluginIdentity {
   keywords: string[];
   extensions: { 'com.openai': OpenAiSettings };
 }
+
+export type SkillFrontmatter = {
+  name: string;
+  description: string;
+};
+
+export interface SkillMetadata extends SkillFrontmatter {
+  folder: string;
+  file: string;
+}
+
+export type ReadJson = <T>(file: string) => Promise<T>;
+export type IsInside = (root: string, file: string) => boolean;
+export type ParseYaml = <T>(text: string, file: string) => T;
+export type FilesIn = (root: string) => Promise<string[]>;
+export type SkillsIn = (root: string) => Promise<SkillMetadata[]>;

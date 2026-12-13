@@ -15,15 +15,24 @@ import {
   SETUP_HELPER_SCRIPT,
 } from './package.constants.ts';
 import { PACKAGE_IDENTIFIER_PATTERN, PACKAGE_VERSION_PATTERN } from './release.constants.ts';
-import type { ClaudeManifest, CodexManifest, PackageHost } from './validate.types.ts';
+import type { AssertPngParams, ClaudeManifest, CodexManifest, ContainedResource, ValidateBuild, ValidatePackage } from './validate.types.ts';
 
 const categories = new Set(['Business & Operations', 'Communication', 'Creativity', 'Data & Analytics', 'Developer Tools', 'Education & Research', 'Entertainment', 'Finance', 'Healthcare', 'Other', 'Productivity', 'Scientific Research', 'Security', 'Travel']);
 
-function check(condition: unknown, message: string): asserts condition {
+const check: (condition: unknown, message: string) => asserts condition = (condition, message) => {
   if (!condition) throw new Error(message);
-}
+};
 
-async function assertPng(root: string, value: string, minDimension: number) {
+export const containedResource: ContainedResource = async (root, value) => {
+  check(typeof value === 'string' && value.startsWith('./'), `Resource must start with ./: ${value}`);
+  check(!value.split('/').includes('..'), `Resource cannot traverse: ${value}`);
+  const file = path.resolve(root, value);
+  check(isInside(root, file), `Resource escapes package: ${value}`);
+  await access(file);
+  return file;
+};
+
+const assertPng = async ({ root, value, minDimension }: AssertPngParams) => {
   const file = await containedResource(root, value);
   const image = await readFile(file);
   const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -32,18 +41,9 @@ async function assertPng(root: string, value: string, minDimension: number) {
   const width = image.readUInt32BE(16);
   const height = image.readUInt32BE(20);
   check(width === height && width >= minDimension, `Icon must be square and at least ${minDimension}x${minDimension}: ${value}`);
-}
+};
 
-export async function containedResource(root: string, value: string) {
-  check(typeof value === 'string' && value.startsWith('./'), `Resource must start with ./: ${value}`);
-  check(!value.split('/').includes('..'), `Resource cannot traverse: ${value}`);
-  const file = path.resolve(root, value);
-  check(isInside(root, file), `Resource escapes package: ${value}`);
-  await access(file);
-  return file;
-}
-
-export async function validatePackage(root: string, host: PackageHost = 'openai') {
+export const validatePackage: ValidatePackage = async (root, host = 'openai') => {
   const allFiles = await filesIn(root);
   check(allFiles.length > 0, 'Empty package');
   const manifestPath = host === 'claude' ? '.claude-plugin/plugin.json' : 'plugin.json';
@@ -75,8 +75,8 @@ export async function validatePackage(root: string, host: PackageHost = 'openai'
     check(Array.isArray(ui.capabilities) && ui.capabilities.every((item) => typeof item === 'string' && item.trim()), 'Invalid capabilities');
     check(Array.isArray(ui.defaultPrompt) && ui.defaultPrompt.length <= 3 && ui.defaultPrompt.every((item) => typeof item === 'string' && item.length <= 128), 'Invalid starter prompts');
     check(new Set(ui.defaultPrompt.map((item) => item.trim().replace(/\s+/g, ' '))).size === ui.defaultPrompt.length, 'Duplicate starter prompts');
-    await assertPng(root, ui.logo, 256);
-    await assertPng(root, ui.composerIcon, 48);
+    await assertPng({ root, value: ui.logo, minDimension: 256 });
+    await assertPng({ root, value: ui.composerIcon, minDimension: 48 });
     if (settings.onboardingSkill) await containedResource(root, settings.onboardingSkill);
     const overlay = await json<CodexManifest>(path.join(root, '.codex-plugin/plugin.json'));
     for (const key of ['name', 'version', 'description', 'author', 'license'] as const) assert.deepEqual(overlay[key], manifest[key], `Compatibility ${key} differs`);
@@ -90,7 +90,7 @@ export async function validatePackage(root: string, host: PackageHost = 'openai'
     check(typeof claude.displayName === 'string' && claude.displayName.trim(), 'Missing Claude display name');
     displayName = claude.displayName;
     check(manifest.author.name === 'Mix Systems', 'Claude publisher label is out of sync');
-    await assertPng(root, claude.icon, 48);
+    await assertPng({ root, value: claude.icon, minDimension: 48 });
     for (const key of CLAUDE_URL_FIELDS) {
       const url = claude[key];
       if (url !== undefined) check(/^https:\/\//.test(url), `Claude ${key} must be an HTTPS URL`);
@@ -107,7 +107,7 @@ export async function validatePackage(root: string, host: PackageHost = 'openai'
   assert.deepEqual(await json(path.join(helperDirectory, SETUP_HELPER_SCOPE_FILE)), SETUP_HELPER_SCOPE, 'Setup helper must use an explicit ESM scope');
   const skills = await skillsIn(root);
   check(skills.length > 0, 'No skills');
-  const names = new Set();
+  const names = new Set<string>();
   for (const skill of skills) {
     check(PACKAGE_IDENTIFIER_PATTERN.test(skill.name ?? '') && skill.name.length <= 64 && skill.folder === skill.name, `Invalid skill identity: ${skill.folder}`);
     check(!names.has(skill.name), `Duplicate skill: ${skill.name}`);
@@ -146,9 +146,9 @@ export async function validatePackage(root: string, host: PackageHost = 'openai'
   check(readme.split(/\s+/).length >= 40, 'README too short');
   check(!/private pilot|unlicensed|no public redistribution/i.test(readme), 'Private-pilot copy remains in release README');
   return { name: manifest.name, displayName, version: manifest.version, skills: [...names].sort(), files: allFiles.length };
-}
+};
 
-export async function validateBuild(root = ROOT) {
+export const validateBuild: ValidateBuild = async (root = ROOT) => {
   const claude = await validatePackage(path.join(root, 'dist/claude'), 'claude');
   const openai = await validatePackage(path.join(root, 'dist/openai'), 'openai');
   assert.deepEqual(claude.skills, openai.skills, 'Host skill inventories differ');
@@ -171,7 +171,7 @@ export async function validateBuild(root = ROOT) {
   const helper = path.join(SETUP_HELPER_DIRECTORY, SETUP_HELPER_SCRIPT);
   assert.deepEqual(await readFile(path.join(root, 'dist/claude', helper)), await readFile(path.join(root, 'dist/openai', helper)), 'Compiled setup helpers differ');
   return { claude, openai };
-}
+};
 
 if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const results = await validateBuild();

@@ -32,3 +32,22 @@ export type RecoverReleaseOptions = {
   request: GitHubRequest;
   buildAssets: (input: AssetBuild) => Promise<Map<string, Buffer>>;
 };
+
+export type RecoverReleaseResult = {
+  status: 'already-published' | 'published';
+  release: GitHubRelease;
+};
+
+export type RecoverRelease = (options: RecoverReleaseOptions) => Promise<RecoverReleaseResult>;
+
+export type MatchesDigestParams = {
+  asset: ReleaseAsset | undefined;
+  bytes: number;
+  digest: string;
+};
+
+export type VerifyInventoryParams = {
+  request: GitHubRequest;
+  assets: ReleaseAsset[];
+  zipNames: string[];
+};

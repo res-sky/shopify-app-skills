@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { RELEASE_BASELINE_TAG, RELEASE_BASELINE_VERSION } from './release.constants.ts';
 
-function git(...args: string[]) {
+const git = (...args: string[]) => {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-}
+};
 
 try {
   git('merge-base', '--is-ancestor', RELEASE_BASELINE_TAG, 'HEAD');

@@ -3,6 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Build } from './build.types.ts';
 import { ROOT } from './lib.constants.ts';
 import { json, skillsIn } from './lib.ts';
 import type { PluginManifest, VersionedPackage } from './lib.types.ts';
@@ -30,7 +31,7 @@ const writeJson = async (file: string, data: object) => {
   await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
 };
 
-async function compileSetupHelper(root: string) {
+const compileSetupHelper = async (root: string) => {
   const staging = await mkdtemp(path.join(tmpdir(), 'rss-setup-helper-'));
   try {
     const compiler = fileURLToPath(import.meta.resolve('typescript/bin/tsc'));
@@ -41,9 +42,9 @@ async function compileSetupHelper(root: string) {
   } finally {
     await rm(staging, { recursive: true, force: true });
   }
-}
+};
 
-export async function build(root = ROOT) {
+export const build: Build = async (root = ROOT) => {
   const manifest = await json<PluginManifest>(path.join(root, 'plugin.json'));
   const pkg = await json<VersionedPackage>(path.join(root, 'package.json'));
   if (pkg.version !== manifest.version) throw new Error('Package and plugin version differ');
@@ -115,7 +116,7 @@ export async function build(root = ROOT) {
       policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' }, category: 'Developer Tools' }],
   });
   return { version: manifest.version, skills: skills.map((skill) => skill.name), destination };
-}
+};
 
 if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const result = await build();

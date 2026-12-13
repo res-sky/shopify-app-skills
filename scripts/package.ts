@@ -12,15 +12,16 @@ import {
   SETUP_HELPER_SCOPE,
   SETUP_HELPER_SCOPE_FILE,
 } from './package.constants.ts';
+import type { PackageReleases, ReleaseArchive } from './package.types.ts';
 import { RELEASE_CHECKSUM_FILE } from './release.constants.ts';
 import { validateBuild } from './validate.ts';
 
-export async function packageReleases(root = ROOT) {
+export const packageReleases: PackageReleases = async (root = ROOT) => {
   await build(root);
   const validation = await validateBuild(root);
   const directory = path.join(root, 'artifacts');
   await mkdir(directory, { recursive: true });
-  const inventory = [];
+  const inventory: ReleaseArchive[] = [];
   const script = `import json,pathlib,sys,zipfile
 root=pathlib.Path(sys.argv[1])
 out=pathlib.Path(sys.argv[2])
@@ -76,7 +77,7 @@ with zipfile.ZipFile(out) as z:
   }
   await writeFile(path.join(directory, RELEASE_CHECKSUM_FILE), `${JSON.stringify(inventory, null, 2)}\n`);
   return inventory;
-}
+};
 
 if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const inventory = await packageReleases();
