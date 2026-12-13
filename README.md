@@ -24,15 +24,17 @@ The toolkit is independent of Shopify, OpenAI, and Anthropic. It does not claim 
 
 ## Build and validate
 
-The source package requires Node.js 24+, pnpm 11.19.0, and Python 3 for deterministic ZIP creation. The `packageManager` field pins pnpm for reproducible authoring. With Corepack, run `corepack enable` once, then use the pnpm commands below. Corepack is not bundled with Node.js 25 or newer, so install Corepack separately on those versions or install the pinned pnpm directly. To upgrade intentionally, use `corepack use pnpm@<version>` and then run `pnpm install` so the manifest and lockfile stay aligned. The release archives contain the skills, shared references, package manifests, artwork, README, notice, and MIT license; authoring tools, fixtures, evaluation results, tests, and dependencies are excluded.
+Use `nvm install` to install and select the Node.js version in `.nvmrc`, or `nvm use` if it is already installed. GitHub Actions uses the same file. `package.json` pins `pnpm` through `packageManager` and declares the minimum supported Node.js version in `engines.node`. If you use Corepack to supply pnpm, run `corepack enable` before the pnpm commands. Python 3 is required for deterministic ZIP creation.
 
 ```sh
-corepack enable
+nvm install
 pnpm install --frozen-lockfile
 pnpm run check
 pnpm run test:e2e
 pnpm run package
 ```
+
+To update the development runtime, edit `.nvmrc`. For a pnpm upgrade, update `packageManager` and run `pnpm install` to keep the lockfile aligned. Release archives contain the skills, shared references, manifests, artwork, README, notice and MIT licence.
 
 The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same skills and stable technical identifier, `res-sky-shopify`.
 

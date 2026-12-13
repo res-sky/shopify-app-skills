@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: semantic-release-${{ github.ref }}
@@ -16,6 +16,8 @@ jobs:
   release:
     if: github.repository == 'res-sky/mix-systems-developer-toolkit' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,8 +25,7 @@ jobs:
 
       - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          version: 11.19.0
-          runtime: node@24
+          node-version-file: .nvmrc
           cache: true
           install: false
 
@@ -33,6 +34,16 @@ jobs:
       - name: Require the existing release baseline
         run: node scripts/check-release-baseline.mjs
 
-      - run: pnpm run release
+      - name: Validate packages and run Node tests
+        run: pnpm run check
+
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run browser fixture tests
+        run: pnpm run test:e2e
+
+      - name: Version and publish the plugin packages
+        run: pnpm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

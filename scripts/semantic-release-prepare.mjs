@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { packageReleases } from './package.mjs';
 
@@ -22,5 +22,10 @@ export async function prepare(_pluginConfig, context) {
   await writeFile(pluginPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
   const inventory = await packageReleases(root);
+  const artifacts = path.join(root, 'artifacts');
+  // The GitHub plugin templates upload names, but resolves paths as literal globs.
+  for (const { host, filename } of inventory) {
+    await copyFile(path.join(artifacts, filename), path.join(artifacts, `release-${host}.zip`));
+  }
   context.logger.log(`Prepared Claude and Codex plugin packages for v${version}: ${inventory.length} archives.`);
 }

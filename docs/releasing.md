@@ -1,10 +1,15 @@
 # Private semantic releases
 
-Merges to `main` can produce private GitHub Releases. Semantic Release reads
-Conventional Commit messages, synchronizes the package and plugin versions,
-builds and validates both host archives, and attaches the Claude ZIP, Codex ZIP,
-and `checksums.json` to the GitHub Release. There is no npm publishing step and
-the workflow does not submit either package to a plugin store.
+Pushes to `main` run the package checks and browser fixture suite before the
+private release step. Semantic Release reads Conventional Commits after the
+latest reachable release tag, creates the next tag, and attaches the validated
+Claude ZIP, Codex ZIP, and `checksums.json` to the private GitHub Release. This
+pipeline publishes the toolkit. Shopify app deployment and plugin marketplace
+submission have their own release flows.
+
+The workflow reads Node.js from `.nvmrc` and pnpm from `package.json`'s
+`packageManager` field. Update those files to change the development and release
+toolchain together.
 
 Use these commit types:
 
@@ -25,11 +30,17 @@ git tag -a v0.1.3 c17286e5cbea613fc09d7f0486aabe60f3477845 \
 git push origin v0.1.3
 ```
 
-The workflow checks that `v0.1.3` exists in the checked-out history and that
-both manifests at that tag declare version `0.1.3`. It fails before running
-Semantic Release if the baseline is missing or incorrect. The release prepare
-step updates `package.json`, `plugin.json`, the local marketplace manifests,
-and the plugin listing release notes from the generated release notes.
+The workflow checks the baseline tag and validates both manifests at that tag.
+Release preparation stamps the resolved version and notes into the temporary
+runner checkout and generates both packages from it. The GitHub tag and the
+attached ZIP manifests carry the release version. Source checkouts and GitHub's
+automatic source archives retain the authoring manifest version. Use the ZIPs
+attached to the release for installation.
+
+The pipeline uses the built-in `GITHUB_TOKEN` with `contents: write` to create
+release refs and publish the GitHub Release. It does not commit generated files
+to `main`. Keep the version-tag rules compatible with the release workflow, and
+make sure a squash-merge title uses the intended Conventional Commit type.
 
 Use `pnpm run release:dry-run` with GitHub authentication configured to inspect
 the release decision and generated notes without publishing. `pnpm run package`
