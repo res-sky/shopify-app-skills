@@ -62,7 +62,11 @@ const verifyInventory = async ({ request, assets, zipNames }: VerifyInventoryPar
   if (checksums?.state !== 'uploaded') throw new Error('Release is missing its checksum inventory.');
   const contents = await request<Buffer>('GET', `/releases/assets/${checksums.id}`, { binary: true });
   const inventory: { filename: string; bytes: number; sha256: string }[] = JSON.parse(contents.toString('utf8'));
-  if (!Array.isArray(inventory) || inventory.length !== 2 || !matchesDigest({ asset: checksums, bytes: contents.length, digest: sha256(contents) })) {
+  if (
+    !Array.isArray(inventory) ||
+    inventory.length !== 2 ||
+    !matchesDigest({ asset: checksums, bytes: contents.length, digest: sha256(contents) })
+  ) {
     throw new Error('Release checksum inventory could not be verified.');
   }
   for (const name of zipNames) {
@@ -106,7 +110,9 @@ export const recoverRelease: RecoverRelease = async ({ tag, source, request, bui
     if (matchesDigest({ asset: match, bytes: bytes.length, digest: sha256(bytes) })) continue;
     if (match) await request('DELETE', `/releases/assets/${match.id}`);
     await request('POST', `${endpoint}/assets?name=${encodeURIComponent(name)}`, {
-      upload: true, data: bytes, contentType: name === RELEASE_CHECKSUM_FILE ? 'application/json' : 'application/zip',
+      upload: true,
+      data: bytes,
+      contentType: name === RELEASE_CHECKSUM_FILE ? 'application/json' : 'application/zip',
     });
   }
   const uploaded = await list<ReleaseAsset>(request, `${endpoint}/assets`);
@@ -179,11 +185,23 @@ const buildTaggedAssets = async ({ commit, version, notes, names }: AssetBuild) 
     delete env.GH_TOKEN;
     const options = { cwd: scratch, env, stdio: 'inherit' as const };
     execFileSync('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts'], options);
-    execFileSync(process.execPath, ['--input-type=module', '--eval', `
+    execFileSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '--eval',
+        `
       const [prepareUrl, version, notes] = process.argv.slice(1);
       const { prepare } = await import(prepareUrl);
       await prepare({}, { cwd: process.cwd(), nextRelease: { version, notes }, logger: console });
-    `, '--', pathToFileURL(prepareFile).href, version, notes], options);
+    `,
+        '--',
+        pathToFileURL(prepareFile).href,
+        version,
+        notes,
+      ],
+      options,
+    );
     const assets = new Map<string, Buffer>();
     for (const name of names) {
       assets.set(name, await readFile(path.join(scratch, 'artifacts', name)));
@@ -195,7 +213,9 @@ const buildTaggedAssets = async ({ commit, version, notes, names }: AssetBuild) 
 };
 
 if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
-  const { values: { tag } } = parseArgs({ options: { tag: { type: 'string' } } });
+  const {
+    values: { tag },
+  } = parseArgs({ options: { tag: { type: 'string' } } });
   if (!tag) throw new Error('Pass the existing release tag with --tag.');
   releaseVersion(tag);
   const repository = process.env.GITHUB_REPOSITORY;
@@ -204,6 +224,11 @@ if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === p
   }
   const token = process.env.GITHUB_TOKEN;
   if (!token) throw new Error('Set GITHUB_TOKEN with release write access.');
-  const result = await recoverRelease({ tag, source: taggedSource(tag), request: githubRequest(repository, token), buildAssets: buildTaggedAssets });
+  const result = await recoverRelease({
+    tag,
+    source: taggedSource(tag),
+    request: githubRequest(repository, token),
+    buildAssets: buildTaggedAssets,
+  });
   process.stdout.write(`${result.status}: ${result.release.html_url}\n`);
 }

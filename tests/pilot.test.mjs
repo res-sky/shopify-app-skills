@@ -32,22 +32,36 @@ test('cache entries cannot mutate the stored source and capacity is bounded', ()
 test('settings normalization rejects malformed or unsupported records and deduplicates IDs', () => {
   assert.throws(() => normalizeSettings({ title: '', productIds: [] }));
   assert.throws(() => normalizeSettings({ title: 'A', productIds: ['unknown'] }));
-  assert.deepEqual(normalizeSettings({ title: ' A ', productIds: ['gid://shopify/Product/101', 'gid://shopify/Product/101'] }), { title: 'A', productIds: ['gid://shopify/Product/101'] });
+  assert.deepEqual(
+    normalizeSettings({ title: ' A ', productIds: ['gid://shopify/Product/101', 'gid://shopify/Product/101'] }),
+    { title: 'A', productIds: ['gid://shopify/Product/101'] },
+  );
 });
 
 test('confirmed persistence invalidates only the owning shop and projects compatible public data', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'rss-persistence-test-'));
   const filename = path.join(directory, 'test.sqlite');
   const repository = createRepository(filename);
-  t.after(async () => { repository.close(); await rm(directory, { recursive: true, force: true }); });
+  t.after(async () => {
+    repository.close();
+    await rm(directory, { recursive: true, force: true });
+  });
   const service = createService({ repository, cache: new SourceCache() });
-  service.get('shop-a'); service.get('shop-b');
+  service.get('shop-a');
+  service.get('shop-b');
   service.save('shop-a', { title: 'New title', productIds: ['gid://shopify/Product/102'] });
-  assert.deepEqual(service.projection('shop-a'), { title: 'New title', version: 1, products: [{ id: 'gid://shopify/Product/102', title: 'Canvas bag' }] });
+  assert.deepEqual(service.projection('shop-a'), {
+    title: 'New title',
+    version: 1,
+    products: [{ id: 'gid://shopify/Product/102', title: 'Canvas bag' }],
+  });
   assert.equal(service.get('shop-b').title, 'Featured products');
   const secondReader = createRepository(filename);
-  try { assert.equal(secondReader.get('shop-a').title, 'New title'); }
-  finally { secondReader.close(); }
+  try {
+    assert.equal(secondReader.get('shop-a').title, 'New title');
+  } finally {
+    secondReader.close();
+  }
   assert.throws(() => service.save('shop-a', { title: '', productIds: [] }));
   assert.equal(service.get('shop-a').version, 1);
 });
@@ -55,7 +69,10 @@ test('confirmed persistence invalidates only the owning shop and projects compat
 test('title-only saves preserve selected products and reuse the other shop cache', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'rss-title-test-'));
   const repository = createRepository(path.join(directory, 'test.sqlite'));
-  t.after(async () => { repository.close(); await rm(directory, { recursive: true, force: true }); });
+  t.after(async () => {
+    repository.close();
+    await rm(directory, { recursive: true, force: true });
+  });
   const productIds = ['gid://shopify/Product/101', 'gid://shopify/Product/102'];
   repository.set('shop-a', { title: 'Original title', productIds });
   repository.set('shop-b', { title: 'Other shop', productIds: ['gid://shopify/Product/103'] });
@@ -63,8 +80,14 @@ test('title-only saves preserve selected products and reuse the other shop cache
   let failWrite = false;
   const service = createService({
     repository: {
-      get(shop) { reads.push(shop); return repository.get(shop); },
-      set(shop, value) { if (failWrite) throw new Error('Database unavailable'); return repository.set(shop, value); },
+      get(shop) {
+        reads.push(shop);
+        return repository.get(shop);
+      },
+      set(shop, value) {
+        if (failWrite) throw new Error('Database unavailable');
+        return repository.set(shop, value);
+      },
     },
     cache: new SourceCache({ now: () => 100 }),
     now: () => 100,
@@ -76,7 +99,10 @@ test('title-only saves preserve selected products and reuse the other shop cache
   const saved = service.save('shop-a', { ...original, title: 'Changed title' });
   assert.deepEqual(saved, { title: 'Changed title', productIds, version: 2 });
   assert.deepEqual(service.get('shop-a'), saved);
-  assert.deepEqual(service.projection('shop-a').products.map(({ id }) => id), productIds);
+  assert.deepEqual(
+    service.projection('shop-a').products.map(({ id }) => id),
+    productIds,
+  );
   assert.deepEqual(service.get('shop-b'), otherShop);
   assert.deepEqual(reads, ['shop-a', 'shop-b', 'shop-a']);
 

@@ -33,7 +33,8 @@ const verifyPackage = async ({ host, bytes, version, destination, skills }: Veri
   assert.deepEqual((await readdir(helper)).sort(), SETUP_HELPER_FILES);
   assert.deepEqual(await json(path.join(helper, 'package.json')), SETUP_HELPER_SCOPE);
 
-  const manifestPaths = host === 'claude' ? ['.claude-plugin/plugin.json'] : ['plugin.json', '.codex-plugin/plugin.json'];
+  const manifestPaths =
+    host === 'claude' ? ['.claude-plugin/plugin.json'] : ['plugin.json', '.codex-plugin/plugin.json'];
   for (const manifestPath of manifestPaths) {
     const manifest = await json<PluginIdentity>(path.join(root, manifestPath));
     assert.equal(manifest.name, MARKETPLACE_PLUGIN);
@@ -47,8 +48,10 @@ export const stageMarketplace: StageMarketplace = async ({ repository, tag, comm
   assert.match(repository, /^[\w.-]+\/[\w.-]+$/);
   assert.match(tag, /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
   assert.match(commit, /^[a-f0-9]{40}$/);
-  const api = (endpoint: string, accept = 'application/vnd.github+json') => execFileSync('gh',
-    ['api', '--method', 'GET', '-H', `Accept: ${accept}`, `repos/${repository}${endpoint}`], { maxBuffer: 64 * 1024 * 1024 });
+  const api = (endpoint: string, accept = 'application/vnd.github+json') =>
+    execFileSync('gh', ['api', '--method', 'GET', '-H', `Accept: ${accept}`, `repos/${repository}${endpoint}`], {
+      maxBuffer: 64 * 1024 * 1024,
+    });
   const upstream = JSON.parse(api('').toString());
   assert(upstream.id === TOOLKIT_REPOSITORY_ID && upstream.private, 'Expected the private toolkit repository.');
   const tagObject = JSON.parse(api(`/git/ref/tags/${tag}`).toString()).object;
@@ -85,25 +88,46 @@ export const stageMarketplace: StageMarketplace = async ({ repository, tag, comm
   };
   const displayName = 'Shopify App Engineering Toolkit';
   await writeCatalog('.claude-plugin/marketplace.json', {
-    name: MARKETPLACE_NAME, owner: { name: 'Mix Systems' }, description: displayName,
+    name: MARKETPLACE_NAME,
+    owner: { name: 'Mix Systems' },
+    description: displayName,
     plugins: [{ name: MARKETPLACE_PLUGIN, version, source: './plugins/claude', description: displayName }],
   });
   await writeCatalog('.agents/plugins/marketplace.json', {
-    name: MARKETPLACE_NAME, interface: { displayName },
-    plugins: [{ name: MARKETPLACE_PLUGIN, source: { source: 'local', path: './plugins/openai' },
-      policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' }, category: 'Developer Tools' }],
+    name: MARKETPLACE_NAME,
+    interface: { displayName },
+    plugins: [
+      {
+        name: MARKETPLACE_PLUGIN,
+        source: { source: 'local', path: './plugins/openai' },
+        policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' },
+        category: 'Developer Tools',
+      },
+    ],
   });
-  const receipt = { marketplace: MARKETPLACE_NAME, repositoryId: TOOLKIT_REPOSITORY_ID, tag, commit,
-    packages: inventory.map(({ host, filename, sha256 }) => ({ host, filename, sha256 })) };
+  const receipt = {
+    marketplace: MARKETPLACE_NAME,
+    repositoryId: TOOLKIT_REPOSITORY_ID,
+    tag,
+    commit,
+    packages: inventory.map(({ host, filename, sha256 }) => ({ host, filename, sha256 })),
+  };
   await writeCatalog(MARKETPLACE_RECEIPT, receipt);
   return receipt;
 };
 
 if (import.meta.main) {
-  const { values: { tag, commit, destination } } = parseArgs({ options: {
-    tag: { type: 'string' }, commit: { type: 'string' }, destination: { type: 'string' },
-  } });
+  const {
+    values: { tag, commit, destination },
+  } = parseArgs({
+    options: {
+      tag: { type: 'string' },
+      commit: { type: 'string' },
+      destination: { type: 'string' },
+    },
+  });
   const repository = process.env.GITHUB_REPOSITORY;
-  if (!repository || !tag || !commit || !destination) throw new Error('Set GITHUB_REPOSITORY and pass --tag, --commit, and --destination.');
+  if (!repository || !tag || !commit || !destination)
+    throw new Error('Set GITHUB_REPOSITORY and pass --tag, --commit, and --destination.');
   console.log(JSON.stringify(await stageMarketplace({ repository, tag, commit, destination }), null, 2));
 }

@@ -8,7 +8,8 @@ import type { Prepare } from './semantic-release-prepare.types.ts';
 
 export const prepare: Prepare = async (_pluginConfig, context) => {
   const version = context.nextRelease?.version;
-  if (typeof version !== 'string' || !PACKAGE_VERSION_PATTERN.test(version)) throw new Error(`Invalid semantic-release version: ${version}`);
+  if (typeof version !== 'string' || !PACKAGE_VERSION_PATTERN.test(version))
+    throw new Error(`Invalid semantic-release version: ${version}`);
   const notes = context.nextRelease?.notes;
   if (typeof notes !== 'string' || !notes.trim()) throw new Error('Semantic Release did not generate release notes.');
 

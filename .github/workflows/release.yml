@@ -60,7 +60,7 @@ jobs:
         if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
         run: pnpm install --frozen-lockfile
 
-      - name: Type-check, validate packages, and run Node tests
+      - name: Lint, check formatting, type-check, validate packages, and run Node tests
         if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
         run: pnpm run check
 

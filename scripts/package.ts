@@ -71,9 +71,30 @@ with zipfile.ZipFile(out) as z:
     const { name, displayName, version, skills } = validation[host];
     const filename = `${name}-${host}-${version}.zip`;
     const file = path.join(directory, filename);
-    execFileSync('python3', ['-c', script, path.join(root, 'dist', host), file, host, String(skills.length), version, name, displayName, helper], { stdio: 'pipe' });
+    execFileSync(
+      'python3',
+      [
+        '-c',
+        script,
+        path.join(root, 'dist', host),
+        file,
+        host,
+        String(skills.length),
+        version,
+        name,
+        displayName,
+        helper,
+      ],
+      { stdio: 'pipe' },
+    );
     const bytes = await readFile(file);
-    inventory.push({ host, filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), skills });
+    inventory.push({
+      host,
+      filename,
+      bytes: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      skills,
+    });
   }
   await writeFile(path.join(directory, RELEASE_CHECKSUM_FILE), `${JSON.stringify(inventory, null, 2)}\n`);
   return inventory;
@@ -81,5 +102,7 @@ with zipfile.ZipFile(out) as z:
 
 if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const inventory = await packageReleases();
-  inventory.forEach((item) => process.stdout.write(`${item.filename}: ${item.bytes} bytes, ${item.skills.length} skills\n`));
+  inventory.forEach((item) =>
+    process.stdout.write(`${item.filename}: ${item.bytes} bytes, ${item.skills.length} skills\n`),
+  );
 }

@@ -13,8 +13,14 @@ const surfaces: Record<string, ProbeSurface> = {
   'admin-graphql': { commands: ['node', 'git'], capabilities: ['documentation', 'admin-graphql-validation'] },
   storefront: { commands: ['node', 'git'], capabilities: ['documentation', 'relevant-api-or-theme-validation'] },
   extension: { commands: ['node', 'git', 'shopify'], capabilities: ['documentation', 'extension-validation'] },
-  'function-js': { commands: ['node', 'git', 'shopify'], capabilities: ['documentation', 'function-target-validation'] },
-  'function-rust': { commands: ['node', 'git', 'shopify', 'cargo'], capabilities: ['documentation', 'function-target-validation'] },
+  'function-js': {
+    commands: ['node', 'git', 'shopify'],
+    capabilities: ['documentation', 'function-target-validation'],
+  },
+  'function-rust': {
+    commands: ['node', 'git', 'shopify', 'cargo'],
+    capabilities: ['documentation', 'function-target-validation'],
+  },
 };
 
 const insideProject = (project: string, location: string) => {
@@ -24,7 +30,12 @@ const insideProject = (project: string, location: string) => {
 
 const trustedLocation = (candidate: string, project: string) => {
   const workspaceBin = `${path.sep}node_modules${path.sep}.bin${path.sep}`;
-  if (!path.isAbsolute(candidate) || insideProject(project, candidate) || `${candidate}${path.sep}`.includes(workspaceBin)) return null;
+  if (
+    !path.isAbsolute(candidate) ||
+    insideProject(project, candidate) ||
+    `${candidate}${path.sep}`.includes(workspaceBin)
+  )
+    return null;
   try {
     const location = realpathSync(candidate);
     // Package-manager bins from an enclosing workspace are also project tools.
@@ -55,11 +66,17 @@ export const probeCommand: ProbeCommand = (command, project = process.cwd()) => 
     .filter((entry) => entry !== null);
   // Run native Windows executables directly. Batch shims require a shell.
   const filename = process.platform === 'win32' ? `${command}.exe` : command;
-  const executable = command === 'node' ? node : paths
-    .map((entry) => trustedExecutable(path.join(entry, filename), projectRoot)).find(Boolean);
+  const executable =
+    command === 'node'
+      ? node
+      : paths.map((entry) => trustedExecutable(path.join(entry, filename), projectRoot)).find(Boolean);
   if (!executable) return { command, available: false, version: null, reason: 'trusted-command-not-found' };
 
-  const env: NodeJS.ProcessEnv = { PATH: paths.join(path.delimiter), SHOPIFY_CLI_NO_ANALYTICS: '1', SHOPIFY_CLI_NO_UPDATE_NOTIFIER: '1' };
+  const env: NodeJS.ProcessEnv = {
+    PATH: paths.join(path.delimiter),
+    SHOPIFY_CLI_NO_ANALYTICS: '1',
+    SHOPIFY_CLI_NO_UPDATE_NOTIFIER: '1',
+  };
   for (const key of ['HOME', 'USERPROFILE', 'SystemRoot', 'WINDIR', 'LANG', 'LC_ALL']) {
     if (process.env[key]) env[key] = process.env[key];
   }
@@ -70,9 +87,14 @@ export const probeCommand: ProbeCommand = (command, project = process.cwd()) => 
     shell: false,
     env,
   });
-  return { command, available: !result.error && result.status === 0,
+  return {
+    command,
+    available: !result.error && result.status === 0,
     version: result.status === 0 ? result.stdout.trim().split('\n')[0].slice(0, 160) : null,
-    reason: (result.error as NodeJS.ErrnoException | undefined)?.code ?? (result.status === 0 ? null : `exit-${result.status}`) };
+    reason:
+      (result.error as NodeJS.ErrnoException | undefined)?.code ??
+      (result.status === 0 ? null : `exit-${result.status}`),
+  };
 };
 
 const findProjectShopifyCli = async (project: string): Promise<ProjectShopifyCli | null> => {
@@ -91,7 +113,8 @@ const findProjectShopifyCli = async (project: string): Promise<ProjectShopifyCli
 };
 
 export const inspectProject: InspectProject = async (project, surface = 'general', probe = probeCommand) => {
-  if (!Object.hasOwn(surfaces, surface)) throw new Error(`Unknown surface. Choose: ${Object.keys(surfaces).join(', ')}`);
+  if (!Object.hasOwn(surfaces, surface))
+    throw new Error(`Unknown surface. Choose: ${Object.keys(surfaces).join(', ')}`);
   const directory = path.resolve(project);
   const projectStat = await stat(directory).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
@@ -122,8 +145,12 @@ export const inspectProject: InspectProject = async (project, surface = 'general
       shopifyCli,
     },
     commands,
-    toolkit: { state: 'unknown', requiredCapabilities: surfaces[surface].capabilities,
-      reason: 'Current-session tool discovery and a successful relevant capability check are required. Local executables do not establish loaded Toolkit readiness.' },
+    toolkit: {
+      state: 'unknown',
+      requiredCapabilities: surfaces[surface].capabilities,
+      reason:
+        'Current-session tool discovery and a successful relevant capability check are required. Local executables do not establish loaded Toolkit readiness.',
+    },
     actionsPerformed: [],
   };
 };
@@ -138,8 +165,17 @@ const isMain = () => {
 };
 
 if (isMain()) {
-  const { values } = parseArgs({ options: { project: { type: 'string', default: process.cwd() }, surface: { type: 'string', default: 'general' }, help: { type: 'boolean', short: 'h' } } });
-  if (values.help) process.stdout.write(`doctor.js --project <directory> --surface ${Object.keys(surfaces).join('|')}\nRead-only command availability probes. Check project version compatibility and chat Toolkit readiness separately.\n`);
+  const { values } = parseArgs({
+    options: {
+      project: { type: 'string', default: process.cwd() },
+      surface: { type: 'string', default: 'general' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  });
+  if (values.help)
+    process.stdout.write(
+      `doctor.js --project <directory> --surface ${Object.keys(surfaces).join('|')}\nRead-only command availability probes. Check project version compatibility and chat Toolkit readiness separately.\n`,
+    );
   else {
     const result = await inspectProject(values.project, values.surface);
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

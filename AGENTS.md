@@ -26,7 +26,9 @@ Put multi-line GitHub Actions shell steps in purpose-named Bash files under
 step conditions, permissions, and inputs and outputs in YAML.
 
 Run `pnpm run check`, `pnpm run test:e2e`, and `pnpm run package` after relevant
-changes. Tests must verify decisions or observable behavior, not exact prose.
+changes. `pnpm run check` runs Oxlint and Oxfmt in check mode before the build
+and tests. Use `pnpm run format` to apply the code and configuration format.
+Tests must verify decisions or observable behavior, not exact prose.
 Record actual evidence and distinguish controlled fixtures from live Shopify.
 Keep platform identity verification and public submission status separate from
 local package checks. Do not claim that an archive passed a platform scan or

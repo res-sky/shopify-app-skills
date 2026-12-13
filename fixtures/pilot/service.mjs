@@ -18,8 +18,11 @@ export function createService({ repository, cache, now = Date.now, ttl = 30_000 
     },
     projection(shop) {
       const value = this.get(shop);
-      return { title: value.title, version: value.version,
-        products: value.productIds.map((id) => catalog.find((product) => product.id === id)) };
+      return {
+        title: value.title,
+        version: value.version,
+        products: value.productIds.map((id) => catalog.find((product) => product.id === id)),
+      };
     },
   };
 }

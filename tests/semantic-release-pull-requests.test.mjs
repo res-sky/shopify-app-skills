@@ -7,12 +7,15 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PATCH_RELEASE_LABEL, TOOLKIT_REPOSITORY_ID } from '../scripts/release.constants.ts';
 
-const { default: loadPlugins } = await import(new URL('./lib/plugins/index.js', import.meta.resolve('semantic-release')));
+const { default: loadPlugins } = await import(
+  new URL('./lib/plugins/index.js', import.meta.resolve('semantic-release'))
+);
 const config = JSON.parse(await readFile(new URL('../.releaserc.json', import.meta.url), 'utf8'));
 const hook = './scripts/semantic-release-pull-requests.ts';
 assert(config.plugins.includes(hook));
-const releasePlugins = config.plugins.slice(0, config.plugins.indexOf(hook) + 1)
-  .map((plugin) => plugin === hook ? fileURLToPath(new URL(`../${hook}`, import.meta.url)) : plugin);
+const releasePlugins = config.plugins
+  .slice(0, config.plugins.indexOf(hook) + 1)
+  .map((plugin) => (plugin === hook ? fileURLToPath(new URL(`../${hook}`, import.meta.url)) : plugin));
 
 const label = (event) => ({ event, label: { name: PATCH_RELEASE_LABEL } });
 
@@ -24,12 +27,29 @@ test('Semantic Release uses the trusted merge-time label alongside conventional 
   const pullRequests = new Map();
   const timeline = new Map();
   const add = (message, { number, before = [], after = [], title = message } = {}) => {
-    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
-      'commit', '--allow-empty', '-qm', message);
+    git(
+      '-c',
+      'user.name=Fixture',
+      '-c',
+      'user.email=fixture@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '--allow-empty',
+      '-qm',
+      message,
+    );
     const hash = git('rev-parse', 'HEAD');
     if (number) {
-      pullRequests.set(hash, [{ number, title, merged_at: '2026-01-01T00:00:00Z', merge_commit_sha: hash,
-        base: { ref: 'main', repo: { id: TOOLKIT_REPOSITORY_ID } } }]);
+      pullRequests.set(hash, [
+        {
+          number,
+          title,
+          merged_at: '2026-01-01T00:00:00Z',
+          merge_commit_sha: hash,
+          base: { ref: 'main', repo: { id: TOOLKIT_REPOSITORY_ID } },
+        },
+      ]);
       timeline.set(number, [...before, { event: 'merged', commit_id: hash }, ...after]);
     }
     return hash;
@@ -38,9 +58,18 @@ test('Semantic Release uses the trusted merge-time label alongside conventional 
   const env = { GITHUB_REPOSITORY: 'res-sky/shopify-app-skills', GITHUB_TOKEN: 'fake-read-token' };
   const logger = { log() {}, error() {}, warn() {}, success() {}, scope: () => logger };
   const options = { plugins: releasePlugins, repositoryUrl: 'https://github.com/res-sky/shopify-app-skills' };
-  const context = (from = base) => ({ cwd, env, options, logger, lastRelease: { gitHead: from, version: '0.3.1' },
-    commits: git('rev-list', `${from}..HEAD`).split('\n').filter(Boolean).map((hash) => ({ hash, message: git('show', '-s', '--format=%B', hash) })),
-    nextRelease: { gitHead: git('rev-parse', 'HEAD'), version: '0.3.2' } });
+  const context = (from = base) => ({
+    cwd,
+    env,
+    options,
+    logger,
+    lastRelease: { gitHead: from, version: '0.3.1' },
+    commits: git('rev-list', `${from}..HEAD`)
+      .split('\n')
+      .filter(Boolean)
+      .map((hash) => ({ hash, message: git('show', '-s', '--format=%B', hash) })),
+    nextRelease: { gitHead: git('rev-parse', 'HEAD'), version: '0.3.2' },
+  });
   const plugins = await loadPlugins(context(), {});
 
   let temporaryFailure = false;
@@ -71,8 +100,11 @@ test('Semantic Release uses the trusted merge-time label alongside conventional 
 
   let marked;
   await t.test('a release-worthy refactor generates a patch and substantive notes', async () => {
-    marked = add('refactor: simplify the compiled helper', { number: 3, before: [label('labeled')],
-      title: 'Simplify the compiled helper @team' });
+    marked = add('refactor: simplify the compiled helper', {
+      number: 3,
+      before: [label('labeled')],
+      title: 'Simplify the compiled helper @team',
+    });
     const notes = await plugins.generateNotes(context());
     assert.equal(await plugins.analyzeCommits(context()), 'patch');
     assert.match(notes, /Simplify the compiled helper &#64;team \(\[#3\]/);
@@ -82,14 +114,17 @@ test('Semantic Release uses the trusted merge-time label alongside conventional 
     assert.equal(await plugins.generateNotes(context()), notes);
   });
 
-  await t.test('tagged commits, skipped changes, and merely associated PRs do not trigger another release', async () => {
-    add('refactor: [release   skip] avoid a release', { number: 4, before: [label('labeled')] });
-    const unmarked = add('docs: document release recovery');
-    pullRequests.set(unmarked, pullRequests.get(marked));
-    assert.equal(await plugins.analyzeCommits(context(marked)), undefined);
-    assert.doesNotMatch(await plugins.generateNotes(context(marked)), /Merged pull requests/);
-    assert(!requests.some((entry) => entry.endsWith('/issues/4/timeline')));
-  });
+  await t.test(
+    'tagged commits, skipped changes, and merely associated PRs do not trigger another release',
+    async () => {
+      add('refactor: [release   skip] avoid a release', { number: 4, before: [label('labeled')] });
+      const unmarked = add('docs: document release recovery');
+      pullRequests.set(unmarked, pullRequests.get(marked));
+      assert.equal(await plugins.analyzeCommits(context(marked)), undefined);
+      assert.doesNotMatch(await plugins.generateNotes(context(marked)), /Merged pull requests/);
+      assert(!requests.some((entry) => entry.endsWith('/issues/4/timeline')));
+    },
+  );
 
   await t.test('GitHub failure is retryable and the highest conventional version still wins', async () => {
     temporaryFailure = true;

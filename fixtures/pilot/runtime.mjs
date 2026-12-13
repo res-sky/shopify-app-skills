@@ -8,5 +8,7 @@ if (!Array.isArray(config.products) || !config.products.length) {
   const widget = document.createElement('rss-featured-products');
   widget.props = config;
   mount.append(widget);
-  mount.addEventListener('product-selected', (event) => { document.querySelector('#selection').textContent = `Selected ${event.detail.title}`; });
+  mount.addEventListener('product-selected', (event) => {
+    document.querySelector('#selection').textContent = `Selected ${event.detail.title}`;
+  });
 }

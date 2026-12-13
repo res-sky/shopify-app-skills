@@ -1,6 +1,6 @@
 import type { PACKAGE_HOSTS } from './package.constants.ts';
 
-export type PackageHost = typeof PACKAGE_HOSTS[number];
+export type PackageHost = (typeof PACKAGE_HOSTS)[number];
 
 export type ReleaseArchive = {
   host: PackageHost;

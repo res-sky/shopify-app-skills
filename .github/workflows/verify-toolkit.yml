@@ -33,7 +33,7 @@ jobs:
       - name: Require the existing release baseline
         run: node scripts/check-release-baseline.ts
 
-      - name: Type-check, validate packages, and run Node tests
+      - name: Lint, check formatting, type-check, validate packages, and run Node tests
         run: pnpm run check
 
       - name: Install the Playwright browser

@@ -27,7 +27,7 @@ export const filesIn: FilesIn = async (root) => {
     const file = path.join(root, entry.name);
     const stat = await lstat(file);
     if (stat.isSymbolicLink()) throw new Error(`Symlinks are not packaged: ${file}`);
-    if (stat.isDirectory()) result.push(...await filesIn(file));
+    if (stat.isDirectory()) result.push(...(await filesIn(file)));
     else if (stat.isFile()) result.push(file);
   }
   return result.sort();

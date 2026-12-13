@@ -17,7 +17,17 @@ test('both hosts ship the same complete skill/resource source', async () => {
   const sourceSkills = (await skillsIn(ROOT)).map(({ name }) => name);
   assert.deepEqual(result.openai.skills, sourceSkills);
   assert.deepEqual(result.claude.skills, sourceSkills);
-  for (const entryPoint of ['setup', 'sdlc', 'app-foundation', 'admin-graphql', 'app-editions', 'app-billing', 'app-launch', 'function-change', 'theme-app-extension']) {
+  for (const entryPoint of [
+    'setup',
+    'sdlc',
+    'app-foundation',
+    'admin-graphql',
+    'app-editions',
+    'app-billing',
+    'app-launch',
+    'function-change',
+    'theme-app-extension',
+  ]) {
     assert(result.openai.skills.includes(entryPoint), `${entryPoint} is missing from the release`);
   }
 });
@@ -34,7 +44,18 @@ test('OpenAI listing targets all supported countries and fits the public title l
 test('release preparation stages the configured GitHub assets with matching checksums', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'rss-release-assets-test-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  for (const resource of ['skills', 'references', 'assets', 'docs', 'LICENSE', 'NOTICE.md', 'package.json', 'plugin.json', 'tsconfig.json', 'tsconfig.doctor.json']) {
+  for (const resource of [
+    'skills',
+    'references',
+    'assets',
+    'docs',
+    'LICENSE',
+    'NOTICE.md',
+    'package.json',
+    'plugin.json',
+    'tsconfig.json',
+    'tsconfig.doctor.json',
+  ]) {
     await cp(path.join(ROOT, resource), path.join(directory, resource), { recursive: true });
   }
   await symlink(path.join(ROOT, 'node_modules'), path.join(directory, 'node_modules'), 'junction');
@@ -44,7 +65,9 @@ test('release preparation stages the configured GitHub assets with matching chec
   const version = '1.2.3-rc.1';
   await prepare({}, { cwd: directory, nextRelease: { version, notes: 'Package test release.' }, logger: { log() {} } });
   const config = await json(path.join(ROOT, '.releaserc.json'));
-  const [, { assets }] = config.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github');
+  const [, { assets }] = config.plugins.find(
+    (plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github',
+  );
   const inventory = await json(path.join(directory, 'artifacts/checksums.json'));
   assert.equal(inventory.length, 2);
   assert(assets.some(({ path: assetPath }) => assetPath === 'artifacts/checksums.json'));
@@ -57,12 +80,17 @@ test('release preparation stages the configured GitHub assets with matching chec
     execFileSync('python3', ['-m', 'zipfile', '-e', path.join(directory, asset.path), packageRoot]);
     const scripts = path.join(packageRoot, 'skills', 'setup', 'scripts');
     assert.deepEqual(await json(path.join(scripts, 'package.json')), { type: 'module' });
-    const output = execFileSync(process.execPath, [
-      '--no-strip-types', path.join(scripts, 'doctor.js'), '--project', extracted, '--surface', 'general',
-    ], { cwd: extracted, encoding: 'utf8' });
+    const output = execFileSync(
+      process.execPath,
+      ['--no-strip-types', path.join(scripts, 'doctor.js'), '--project', extracted, '--surface', 'general'],
+      { cwd: extracted, encoding: 'utf8' },
+    );
     const report = JSON.parse(output);
     assert.equal(report.localStatus, 'local-probes-passed');
-    assert.deepEqual(report.commands.map(({ command }) => command), ['node', 'git']);
+    assert.deepEqual(
+      report.commands.map(({ command }) => command),
+      ['node', 'git'],
+    );
     assert.deepEqual(report.actionsPerformed, []);
   }
 });
@@ -77,7 +105,8 @@ async function copiedPackage(t) {
 test('validation rejects a package resource that escapes containment', async (t) => {
   const directory = await copiedPackage(t);
   const file = path.join(directory, 'plugin.json');
-  const data = await json(file); data.extensions['com.openai'].interface.logo = './../outside.svg';
+  const data = await json(file);
+  data.extensions['com.openai'].interface.logo = './../outside.svg';
   await writeFile(file, JSON.stringify(data));
   await assert.rejects(validatePackage(directory), /cannot traverse/);
 });
@@ -99,7 +128,8 @@ test('validation detects duplicate YAML keys instead of accepting a different in
 test('validation rejects metadata drift between portable and compatibility manifests', async (t) => {
   const directory = await copiedPackage(t);
   const file = path.join(directory, '.codex-plugin/plugin.json');
-  const data = await json(file); data.version = '9.0.0';
+  const data = await json(file);
+  data.version = '9.0.0';
   await writeFile(file, JSON.stringify(data));
   await assert.rejects(validatePackage(directory), /Compatibility version differs/);
 });

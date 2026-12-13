@@ -8,13 +8,17 @@ const git = (...args: string[]) => {
 try {
   git('merge-base', '--is-ancestor', RELEASE_BASELINE_TAG, 'HEAD');
 } catch {
-  throw new Error(`Release baseline ${RELEASE_BASELINE_TAG} is missing or not in this branch's history. Create and push it at c17286e5cbea613fc09d7f0486aabe60f3477845 before releasing.`);
+  throw new Error(
+    `Release baseline ${RELEASE_BASELINE_TAG} is missing or not in this branch's history. Create and push it at c17286e5cbea613fc09d7f0486aabe60f3477845 before releasing.`,
+  );
 }
 
 for (const file of ['package.json', 'plugin.json']) {
   const contents = JSON.parse(git('show', `${RELEASE_BASELINE_TAG}:${file}`));
   if (contents.version !== RELEASE_BASELINE_VERSION) {
-    throw new Error(`${RELEASE_BASELINE_TAG}:${file} must have version ${RELEASE_BASELINE_VERSION}; found ${contents.version}.`);
+    throw new Error(
+      `${RELEASE_BASELINE_TAG}:${file} must have version ${RELEASE_BASELINE_VERSION}; found ${contents.version}.`,
+    );
   }
 }
 

@@ -8,10 +8,7 @@
         "longDescription": "Build and maintain Shopify apps from the first authenticated feature through launch. Work with React Router, Remix, or your existing Shopify integration. Use focused workflows for Admin GraphQL, Polaris and App Bridge, app editions and feature entitlements, Shopify App Pricing and Billing API integrations, storefront widgets and theme extensions, webhooks, and Shopify Functions including discounts and checkout validation. Verify changes with repository, browser and development-store checks. The toolkit contains coding-agent instructions and a local command probe. Shopify documentation, schemas and platform validation come from the separate official Shopify AI Toolkit and applicable project tooling. Project changes, commands and external lookups use your host agent's permissions.",
         "developerName": "Mix Systems",
         "category": "Developer Tools",
-        "capabilities": [
-          "Inspect and edit project files",
-          "Plan and verify Shopify features"
-        ],
+        "capabilities": ["Inspect and edit project files", "Plan and verify Shopify features"],
         "defaultPrompt": [
           "Set up a Shopify app and verify the first authenticated Admin GraphQL operation.",
           "Plan a new Shopify app edition and price while preserving existing subscribers' terms.",
