@@ -38,7 +38,8 @@ function trustedExecutable(candidate, project) {
   if (!location) return null;
   try {
     accessSync(location, constants.X_OK);
-    return statSync(location).isFile() ? location : null;
+    // The invoked name selects the command for tools such as Cargo's Rustup proxy.
+    return statSync(location).isFile() ? candidate : null;
   } catch {
     return null;
   }

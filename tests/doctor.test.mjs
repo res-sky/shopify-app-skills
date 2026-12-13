@@ -46,6 +46,36 @@ test('version checks ignore project commands and report the local Shopify CLI', 
   assert.equal(report.commands[2].reason, 'trusted-command-not-found');
 });
 
+test('version checks preserve the name of a trusted command symlink', { skip: process.platform === 'win32' }, async (t) => {
+  const root = await fixture(t);
+  const project = path.join(root, 'project');
+  const projectAliasBin = path.join(root, 'project-aliases');
+  const trustedBin = path.join(root, 'host-tools');
+  await mkdir(project);
+  await mkdir(projectAliasBin);
+  await mkdir(trustedBin);
+
+  const projectTool = path.join(project, 'project-tool');
+  await writeFile(projectTool, '#!/bin/sh\nprintf "project command ran\\n"\n', { mode: 0o755 });
+  await symlink(projectTool, path.join(projectAliasBin, 'cargo'));
+
+  const dispatcher = path.join(trustedBin, 'rustup');
+  await writeFile(dispatcher, '#!/bin/sh\nprintf "%s fixture version\\n" "${0##*/}"\n', { mode: 0o755 });
+  await symlink(dispatcher, path.join(trustedBin, 'cargo'));
+
+  const script = fileURLToPath(new URL('../skills/setup/scripts/doctor.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [script, '--project', project, '--surface', 'function-rust'], {
+    cwd: project,
+    env: { ...process.env, PATH: [projectAliasBin, trustedBin].join(path.delimiter) },
+    encoding: 'utf8',
+  });
+  assert.ok([0, 2].includes(result.status), result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.deepEqual(report.commands.find(({ command }) => command === 'cargo'), {
+    command: 'cargo', available: true, version: 'cargo fixture version', reason: null,
+  });
+});
+
 test('all local commands available never certifies current-chat Toolkit readiness', async (t) => {
   const directory = await fixture(t);
   const result = await inspectProject(directory, 'storefront', available);
