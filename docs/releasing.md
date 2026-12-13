@@ -11,6 +11,10 @@ The workflow reads Node.js from `.nvmrc` and pnpm from `package.json`'s
 `packageManager` field. Update those files to change the development and release
 toolchain together.
 
+The Verify toolkit and Release workflows run `pnpm run check`, which type-checks
+the authoring scripts and setup probe before building. Each ZIP contains the
+compiled `doctor.js` and its adjacent ESM package marker.
+
 Use these commit types:
 
 - `fix:` for a patch release.
@@ -60,8 +64,10 @@ have no work to do because it sees the tag in Git history.
 
 Recovery verifies that the tag matches GitHub and points to a commit on
 `origin/main`. It rebuilds from that commit in a temporary directory using the
-tag's lockfile and release preparation. The plugin ID in the tagged manifest
-determines the archive names, so `v0.2.0` keeps its original `res-sky-shopify`
+tag's lockfile and release preparation. Earlier tags use their own `.mjs`
+prepare hook. Tags with the TypeScript layout use their own `.ts` hook. The
+plugin ID in the tagged manifest determines the archive names, so `v0.2.0`
+keeps its original `res-sky-shopify`
 prefix and releases with the new ID use `shopify-app-skills`. An existing draft
 keeps its release ID and notes. If no draft exists, recovery opens one and
 records the tagged commit in its notes. It keeps valid assets, replaces any

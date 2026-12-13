@@ -35,11 +35,11 @@ jobs:
           install: false
 
       - name: Require the existing release baseline
-        run: node scripts/check-release-baseline.mjs
+        run: node scripts/check-release-baseline.ts
 
       - name: Recover an existing release tag
         if: github.event_name == 'workflow_dispatch' && inputs.recover_tag != ''
-        run: node scripts/recover-release.mjs --tag "$RECOVER_TAG"
+        run: node scripts/recover-release.ts --tag "$RECOVER_TAG"
         env:
           RECOVER_TAG: ${{ inputs.recover_tag }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -48,7 +48,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.recover_tag == ''
         run: pnpm install --frozen-lockfile
 
-      - name: Validate packages and run Node tests
+      - name: Type-check, validate packages, and run Node tests
         if: github.event_name != 'workflow_dispatch' || inputs.recover_tag == ''
         run: pnpm run check
 

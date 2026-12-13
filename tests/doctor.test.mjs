@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { inspectProject } from '../skills/setup/scripts/doctor.mjs';
+import { inspectProject } from '../skills/setup/scripts/doctor.ts';
 
 async function fixture(t) {
   const directory = await mkdtemp(path.join(tmpdir(), 'rss-doctor-test-'));
@@ -33,7 +33,7 @@ test('version checks ignore project commands and report the local Shopify CLI', 
   await mkdir(fallbackBin);
   await writeFile(path.join(fallbackBin, 'git'), '#!/bin/sh\ntest -z "$DOCTOR_FIXTURE_SECRET" || exit 1\nprintf "host git\\n"\n', { mode: 0o755 });
 
-  const script = fileURLToPath(new URL('../skills/setup/scripts/doctor.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../skills/setup/scripts/doctor.ts', import.meta.url));
   const result = spawnSync(process.execPath, [script, '--project', project, '--surface', 'app'], {
     cwd: project,
     env: { ...process.env, PATH: ['tools', projectBin, alias, trustedBin, fallbackBin].join(path.delimiter), DOCTOR_FIXTURE_SECRET: 'private-fixture' },
@@ -63,7 +63,7 @@ test('version checks preserve the name of a trusted command symlink', { skip: pr
   await writeFile(dispatcher, '#!/bin/sh\nprintf "%s fixture version\\n" "${0##*/}"\n', { mode: 0o755 });
   await symlink(dispatcher, path.join(trustedBin, 'cargo'));
 
-  const script = fileURLToPath(new URL('../skills/setup/scripts/doctor.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../skills/setup/scripts/doctor.ts', import.meta.url));
   const result = spawnSync(process.execPath, [script, '--project', project, '--surface', 'function-rust'], {
     cwd: project,
     env: { ...process.env, PATH: [projectAliasBin, trustedBin].join(path.delimiter) },

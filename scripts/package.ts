@@ -3,9 +3,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './build.mjs';
-import { ROOT } from './lib.mjs';
-import { validateBuild } from './validate.mjs';
+import { build } from './build.ts';
+import { ROOT } from './lib.ts';
+import { validateBuild } from './validate.ts';
 
 export async function packageReleases(root = ROOT) {
   await build(root);
@@ -33,6 +33,8 @@ with zipfile.ZipFile(out) as z:
  assert z.testzip() is None
  assert len([p for p in names if p.startswith('skills/') and p.endswith('/SKILL.md')]) == expected
  assert 'README.md' in names and 'LICENSE' in names and 'NOTICE.md' in names and 'assets/logo.png' in names
+ assert sorted(p for p in names if p.startswith('skills/setup/scripts/')) == ['skills/setup/scripts/doctor.js', 'skills/setup/scripts/package.json']
+ assert json.loads(z.read('skills/setup/scripts/package.json')) == {'type': 'module'}
  assert not any(p.startswith(('tests/','evals/','fixtures/','node_modules/','artifacts/')) for p in names)
  manifest_path='.claude-plugin/plugin.json' if host == 'claude' else 'plugin.json'
  manifest=json.loads(z.read(manifest_path))
@@ -48,7 +50,7 @@ with zipfile.ZipFile(out) as z:
   overlay=json.loads(z.read('.codex-plugin/plugin.json'))
   assert overlay['extensions']['com.openai']['onboardingSkill'] == './skills/setup/SKILL.md'
 `;
-  for (const host of ['claude', 'openai']) {
+  for (const host of ['claude', 'openai'] as const) {
     const { name, displayName, version, skills } = validation[host];
     const filename = `${name}-${host}-${version}.zip`;
     const file = path.join(directory, filename);
@@ -60,7 +62,7 @@ with zipfile.ZipFile(out) as z:
   return inventory;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const inventory = await packageReleases();
   inventory.forEach((item) => process.stdout.write(`${item.filename}: ${item.bytes} bytes, ${item.skills.length} skills\n`));
 }

@@ -9,7 +9,7 @@ Read [Toolkit readiness](../../references/toolkit.md). Resolve resources from th
 
 Inspect the intended task and host before selecting prerequisites. Use the bundled read-only local probe when useful:
 
-    node <this-skill-directory>/scripts/doctor.mjs --project <repository> --surface storefront
+    node <this-skill-directory>/scripts/doctor.js --project <repository> --surface storefront
 
 The probe checks trusted host commands outside the project and reports declared project versions. A project-local Shopify CLI appears as detected without running it. Inspect project tooling before using it for an authorised task. Check version compatibility separately, then perform the applicable harmless capability check in this session. Use the no-manifest result for legitimate non-Node or fresh projects and inspect their actual toolchains.
 

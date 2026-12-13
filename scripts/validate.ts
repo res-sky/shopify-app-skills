@@ -1,15 +1,26 @@
 import assert from 'node:assert/strict';
-import { access, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, filesIn, isInside, json, parseYaml, skillsIn } from './lib.mjs';
+import { ROOT, filesIn, isInside, json, parseYaml, setupHelperDirectory, skillsIn } from './lib.ts';
+import type { OpenAiSettings, PluginIdentity, PluginManifest } from './lib.ts';
 
 const categories = new Set(['Business & Operations', 'Communication', 'Creativity', 'Data & Analytics', 'Developer Tools', 'Education & Research', 'Entertainment', 'Finance', 'Healthcare', 'Other', 'Productivity', 'Scientific Research', 'Security', 'Travel']);
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const semver = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
-const check = (condition, message) => { if (!condition) throw new Error(message); };
+const claudeUrls = ['homepage', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl'] as const;
+type ClaudeManifest = PluginIdentity & { displayName: string; icon: string } & Partial<Record<typeof claudeUrls[number], string>>;
+type CodexManifest = PluginIdentity & Pick<OpenAiSettings, 'interface' | 'requires_local_executor'> & {
+  skills: string;
+  extensions?: { 'com.openai'?: Pick<OpenAiSettings, 'onboardingSkill'> };
+};
+const helperFiles = ['doctor.js', 'package.json'];
 
-async function assertPng(root, value, minDimension) {
+function check(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+async function assertPng(root: string, value: string, minDimension: number) {
   const file = await containedResource(root, value);
   const image = await readFile(file);
   const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -20,7 +31,7 @@ async function assertPng(root, value, minDimension) {
   check(width === height && width >= minDimension, `Icon must be square and at least ${minDimension}x${minDimension}: ${value}`);
 }
 
-export async function containedResource(root, value) {
+export async function containedResource(root: string, value: string) {
   check(typeof value === 'string' && value.startsWith('./'), `Resource must start with ./: ${value}`);
   check(!value.split('/').includes('..'), `Resource cannot traverse: ${value}`);
   const file = path.resolve(root, value);
@@ -29,27 +40,30 @@ export async function containedResource(root, value) {
   return file;
 }
 
-export async function validatePackage(root, host = 'openai') {
+export async function validatePackage(root: string, host: 'claude' | 'openai' = 'openai') {
   const allFiles = await filesIn(root);
   check(allFiles.length > 0, 'Empty package');
   const manifestPath = host === 'claude' ? '.claude-plugin/plugin.json' : 'plugin.json';
-  const manifest = await json(path.join(root, manifestPath));
+  const manifest = await json<PluginIdentity & { hooks?: unknown; apps?: unknown; dependencies?: unknown }>(path.join(root, manifestPath));
   check(namePattern.test(manifest.name ?? '') && manifest.name.length <= 64, 'Invalid plugin name');
   check(semver.test(manifest.version ?? ''), 'Invalid plugin version');
   check(typeof manifest.description === 'string' && manifest.description.trim(), 'Missing plugin description');
   check(manifest.author?.name?.trim(), 'Missing local publisher label');
   check(manifest.license === 'MIT', 'Public package must declare the selected MIT license');
   check(!manifest.hooks && !manifest.apps && !manifest.dependencies, 'Expected a skills-only package without native hard dependencies');
+  let displayName: string;
   if (host === 'openai') {
+    const portable = manifest as PluginManifest;
     const allowed = new Set(['$schema', 'name', 'version', 'description', 'author', 'keywords', 'homepage', 'repository', 'license', 'extensions']);
     for (const key of Object.keys(manifest)) check(allowed.has(key), `Unexpected portable root field: ${key}`);
-    check(manifest.$schema === 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'Incorrect portable schema');
-    const settings = manifest.extensions?.['com.openai'];
+    check(portable.$schema === 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'Incorrect portable schema');
+    const settings = portable.extensions?.['com.openai'];
     check(settings && settings.requires_local_executor === true, 'Expected desktop execution requirement');
     check(Array.isArray(settings.publication?.countries) && settings.publication.countries.length === 0, 'Expected all supported countries');
     check(!settings.apps && !settings.hooks, 'Public-incompatible component unexpectedly included');
     const ui = settings.interface;
-    for (const key of ['displayName', 'shortDescription', 'longDescription', 'developerName']) check(typeof ui?.[key] === 'string' && ui[key].trim(), `Missing interface ${key}`);
+    for (const key of ['displayName', 'shortDescription', 'longDescription', 'developerName'] as const) check(typeof ui?.[key] === 'string' && ui[key].trim(), `Missing interface ${key}`);
+    displayName = ui.displayName;
     check(ui.displayName.length <= 80, 'Package display name exceeds 80 characters');
     check(ui.shortDescription.length <= 30, 'Listing subtitle exceeds 30 characters');
     check(ui.longDescription.length <= 4000, 'Listing description exceeds 4000 characters');
@@ -61,25 +75,33 @@ export async function validatePackage(root, host = 'openai') {
     await assertPng(root, ui.logo, 256);
     await assertPng(root, ui.composerIcon, 48);
     if (settings.onboardingSkill) await containedResource(root, settings.onboardingSkill);
-    const overlay = await json(path.join(root, '.codex-plugin/plugin.json'));
-    for (const key of ['name', 'version', 'description', 'author', 'license']) assert.deepEqual(overlay[key], manifest[key], `Compatibility ${key} differs`);
+    const overlay = await json<CodexManifest>(path.join(root, '.codex-plugin/plugin.json'));
+    for (const key of ['name', 'version', 'description', 'author', 'license'] as const) assert.deepEqual(overlay[key], manifest[key], `Compatibility ${key} differs`);
     assert.deepEqual(overlay.interface, ui, 'Compatibility presentation differs');
     check(overlay.requires_local_executor === true && overlay.skills === './skills/', 'Compatibility loading differs');
     check(overlay.extensions?.['com.openai']?.onboardingSkill === settings.onboardingSkill, 'Compatibility onboarding skill differs');
   } else {
+    const claude = manifest as ClaudeManifest;
     const allowed = new Set(['name', 'displayName', 'version', 'description', 'author', 'license', 'icon', 'keywords', 'homepage', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']);
     for (const key of Object.keys(manifest)) check(allowed.has(key), `Unexpected Claude field: ${key}`);
-    check(typeof manifest.displayName === 'string' && manifest.displayName.trim(), 'Missing Claude display name');
+    check(typeof claude.displayName === 'string' && claude.displayName.trim(), 'Missing Claude display name');
+    displayName = claude.displayName;
     check(manifest.author.name === 'Mix Systems', 'Claude publisher label is out of sync');
-    await assertPng(root, manifest.icon, 48);
-    for (const key of ['homepage', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) {
-      if (manifest[key] !== undefined) check(/^https:\/\//.test(manifest[key]), `Claude ${key} must be an HTTPS URL`);
+    await assertPng(root, claude.icon, 48);
+    for (const key of claudeUrls) {
+      const url = claude[key];
+      if (url !== undefined) check(/^https:\/\//.test(url), `Claude ${key} must be an HTTPS URL`);
     }
-    const marketplace = await json(path.join(root, '.claude-plugin/marketplace.json'));
+    const marketplace = await json<{ name: string; description: string; plugins: { name: string; source: string }[] }>(
+      path.join(root, '.claude-plugin/marketplace.json'),
+    );
     check(marketplace.name === 'mix-systems-shopify' && marketplace.plugins?.length === 1, 'Claude public marketplace metadata is invalid');
     check(typeof marketplace.description === 'string' && marketplace.description.trim(), 'Claude marketplace description is required');
     check(marketplace.plugins[0].name === manifest.name && marketplace.plugins[0].source === './', 'Claude marketplace entry differs from plugin identity');
   }
+  const helperDirectory = path.join(root, setupHelperDirectory);
+  assert.deepEqual((await readdir(helperDirectory)).sort(), helperFiles, 'Unexpected setup helper files');
+  assert.deepEqual(await json(path.join(helperDirectory, 'package.json')), { type: 'module' }, 'Setup helper must use an explicit ESM scope');
   const skills = await skillsIn(root);
   check(skills.length > 0, 'No skills');
   const names = new Set();
@@ -92,16 +114,18 @@ export async function validatePackage(root, host = 'openai') {
     check(text.length <= 1024 * 1024, `Oversized skill: ${skill.name}`);
     if (host === 'openai') {
       const uiFile = path.join(path.dirname(skill.file), 'agents/openai.yaml');
-      const ui = parseYaml(await readFile(uiFile, 'utf8'), uiFile);
-      check(ui.interface?.display_name?.trim(), `Missing UI title: ${skill.name}`);
-      check(ui.interface?.short_description?.length >= 25 && ui.interface.short_description.length <= 64, `Invalid UI summary length: ${skill.name}`);
-      check(ui.interface?.default_prompt?.includes(`$${skill.name}`), `Prompt omits skill: ${skill.name}`);
+      const metadata = parseYaml<{ interface?: { display_name?: string; short_description?: string; default_prompt?: string } }>(await readFile(uiFile, 'utf8'), uiFile);
+      const ui = metadata.interface;
+      check(ui?.display_name?.trim(), `Missing UI title: ${skill.name}`);
+      const summaryLength = ui?.short_description?.length ?? 0;
+      check(summaryLength >= 25 && summaryLength <= 64, `Invalid UI summary length: ${skill.name}`);
+      check(ui?.default_prompt?.includes(`$${skill.name}`), `Prompt omits skill: ${skill.name}`);
     }
   }
   for (const file of allFiles) {
     const relative = path.relative(root, file).split(path.sep).join('/');
     check(!/(^|\/)(node_modules|evals|tests|artifacts|test-results)(\/|$)/.test(relative), `Authoring content leaked: ${relative}`);
-    if (!/\.(md|mjs|json|ya?ml|svg)$/.test(file)) continue;
+    if (!/\.(md|m?js|json|ya?ml|svg)$/.test(file)) continue;
     const text = await readFile(file, 'utf8');
     check(!/\/Users\/|\/home\/[A-Za-z0-9_-]+\/|\.codex\/plugins\/cache\//.test(text), `Personal path leaked: ${relative}`);
     check(!/\b(TODO|TBD|FIXME|SKILL_NAME)\b/.test(text), `Unfinished scaffold: ${relative}`);
@@ -118,7 +142,6 @@ export async function validatePackage(root, host = 'openai') {
   const readme = await readFile(path.join(root, 'README.md'), 'utf8');
   check(readme.split(/\s+/).length >= 40, 'README too short');
   check(!/private pilot|unlicensed|no public redistribution/i.test(readme), 'Private-pilot copy remains in release README');
-  const displayName = host === 'claude' ? manifest.displayName : manifest.extensions['com.openai'].interface.displayName;
   return { name: manifest.name, displayName, version: manifest.version, skills: [...names].sort(), files: allFiles.length };
 }
 
@@ -127,9 +150,9 @@ export async function validateBuild(root = ROOT) {
   const openai = await validatePackage(path.join(root, 'dist/openai'), 'openai');
   assert.deepEqual(claude.skills, openai.skills, 'Host skill inventories differ');
   assert.equal(claude.version, openai.version, 'Host versions differ');
-  const source = await json(path.join(root, 'plugin.json'));
+  const source = await json<PluginManifest>(path.join(root, 'plugin.json'));
   assert.equal(source.version, openai.version, 'Build is stale');
-  for (const host of ['claude', 'openai']) {
+  for (const host of ['claude', 'openai'] as const) {
     const build = host === 'claude' ? claude : openai;
     assert.equal(build.name, source.name, `${host} plugin ID differs from source`);
     assert.equal(build.displayName, source.extensions['com.openai'].interface.displayName, `${host} display name differs from source`);
@@ -138,13 +161,16 @@ export async function validateBuild(root = ROOT) {
       const relative = path.relative(path.join(root, 'dist', host), file);
       if (!relative.startsWith(`skills${path.sep}`) && !relative.startsWith(`references${path.sep}`)) continue;
       if (relative.includes(`${path.sep}agents${path.sep}`)) continue;
+      if (path.dirname(relative) === setupHelperDirectory && helperFiles.includes(path.basename(relative))) continue;
       assert.deepEqual(await readFile(file), await readFile(path.join(root, relative)), `Stale ${host} resource: ${relative}`);
     }
   }
+  const helper = path.join(setupHelperDirectory, 'doctor.js');
+  assert.deepEqual(await readFile(path.join(root, 'dist/claude', helper)), await readFile(path.join(root, 'dist/openai', helper)), 'Compiled setup helpers differ');
   return { claude, openai };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const results = await validateBuild();
   process.stdout.write(`Validated both packages: ${results.openai.skills.length} skills, matching versions and contained resources.\n`);
 }

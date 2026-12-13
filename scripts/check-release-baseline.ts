@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 const baselineTag = 'v0.1.3';
 const baselineVersion = '0.1.3';
 
-function git(...args) {
+function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 

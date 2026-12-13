@@ -23,15 +23,6 @@ browser retries. Integrated review reported no remaining in-scope findings.
 The useful title-only and shop-separation regressions were retained in the
 authoring source. Its original implementation already had correct invalidation.
 
-Selected sanitized receipts are under [evals/results](../evals/results/):
-[before-unit.txt](../evals/results/before-unit.txt),
-[before-storefront.txt](../evals/results/before-storefront.txt),
-[after-unit.txt](../evals/results/after-unit.txt),
-[after-browser.txt](../evals/results/after-browser.txt), and
-[change.diff](../evals/results/change.diff).
-The diff includes the isolated harness's port change and seeded repair;
-it is evidence of that evaluation, not a patch to apply to this source.
-
 ## Read-only boundary scenarios
 
 The evaluator then used the packaged setup/API instructions on two stipulated

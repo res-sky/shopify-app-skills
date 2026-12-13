@@ -31,9 +31,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Require the existing release baseline
-        run: node scripts/check-release-baseline.mjs
+        run: node scripts/check-release-baseline.ts
 
-      - name: Validate packages and run Node tests
+      - name: Type-check, validate packages, and run Node tests
         run: pnpm run check
 
       - name: Install the Playwright browser

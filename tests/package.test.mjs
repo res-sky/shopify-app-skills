@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { build } from '../scripts/build.mjs';
-import { ROOT, json, skillsIn } from '../scripts/lib.mjs';
-import { prepare } from '../scripts/semantic-release-prepare.mjs';
-import { validateBuild, validatePackage } from '../scripts/validate.mjs';
+import { build } from '../scripts/build.ts';
+import { ROOT, json, skillsIn } from '../scripts/lib.ts';
+import { prepare } from '../scripts/semantic-release-prepare.ts';
+import { validateBuild, validatePackage } from '../scripts/validate.ts';
 
 test('both hosts ship the same complete skill/resource source', async () => {
   await build();
@@ -32,9 +33,12 @@ test('OpenAI listing targets all supported countries and fits the public title l
 test('release preparation stages the configured GitHub assets with matching checksums', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'rss-release-assets-test-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  for (const resource of ['skills', 'references', 'assets', 'docs', 'LICENSE', 'NOTICE.md', 'package.json', 'plugin.json']) {
+  for (const resource of ['skills', 'references', 'assets', 'docs', 'LICENSE', 'NOTICE.md', 'package.json', 'plugin.json', 'tsconfig.json', 'tsconfig.doctor.json']) {
     await cp(path.join(ROOT, resource), path.join(directory, resource), { recursive: true });
   }
+  await symlink(path.join(ROOT, 'node_modules'), path.join(directory, 'node_modules'), 'junction');
+  const extracted = await mkdtemp(path.join(tmpdir(), 'rss-unpacked-helper-test-'));
+  t.after(() => rm(extracted, { recursive: true, force: true }));
 
   const version = '1.2.3';
   await prepare({}, { cwd: directory, nextRelease: { version, notes: 'Package test release.' }, logger: { log() {} } });
@@ -43,11 +47,22 @@ test('release preparation stages the configured GitHub assets with matching chec
   const inventory = await json(path.join(directory, 'artifacts/checksums.json'));
   assert.equal(inventory.length, 2);
   assert(assets.some(({ path: assetPath }) => assetPath === 'artifacts/checksums.json'));
-  for (const { filename, sha256 } of inventory) {
+  for (const { host, filename, sha256 } of inventory) {
     const asset = assets.find(({ name }) => name?.replace('${nextRelease.version}', version) === filename);
     assert(asset, `${filename} is missing from the release configuration`);
     const bytes = await readFile(path.join(directory, asset.path));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256);
+    const packageRoot = path.join(extracted, host);
+    execFileSync('python3', ['-m', 'zipfile', '-e', path.join(directory, asset.path), packageRoot]);
+    const scripts = path.join(packageRoot, 'skills', 'setup', 'scripts');
+    assert.deepEqual(await json(path.join(scripts, 'package.json')), { type: 'module' });
+    const output = execFileSync(process.execPath, [
+      '--no-strip-types', path.join(scripts, 'doctor.js'), '--project', extracted, '--surface', 'general',
+    ], { cwd: extracted, encoding: 'utf8' });
+    const report = JSON.parse(output);
+    assert.equal(report.localStatus, 'local-probes-passed');
+    assert.deepEqual(report.commands.map(({ command }) => command), ['node', 'git']);
+    assert.deepEqual(report.actionsPerformed, []);
   }
 });
 

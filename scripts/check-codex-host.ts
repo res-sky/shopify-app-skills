@@ -1,16 +1,17 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ROOT, json } from './lib.mjs';
+import { ROOT, json } from './lib.ts';
+import type { PluginIdentity } from './lib.ts';
 
 // Exercise the installed native loader without running a model or changing settings.
 const child = spawn('codex', ['app-server', '--stdio'], { stdio: ['pipe', 'pipe', 'pipe'] });
-const pending = new Map();
+const pending = new Map<number, { resolve: (result: unknown) => void; reject: (error: Error) => void }>();
 let nextId = 0;
 let stderr = '';
 child.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-4000); });
-const failPending = (error) => {
+const failPending = (error: Error) => {
   for (const request of pending.values()) request.reject(error);
   pending.clear();
 };
@@ -18,7 +19,7 @@ child.on('error', failPending);
 child.on('exit', (code) => failPending(new Error(`Codex exited (${code}): ${stderr}`)));
 const lines = createInterface({ input: child.stdout });
 lines.on('line', (line) => {
-  let response;
+  let response: { id: number; error?: unknown; result?: unknown };
   try { response = JSON.parse(line); } catch { return; }
   const request = pending.get(response.id);
   if (!request) return;
@@ -26,7 +27,7 @@ lines.on('line', (line) => {
   if (response.error) request.reject(new Error(JSON.stringify(response.error)));
   else request.resolve(response.result);
 });
-const request = (method, params) => new Promise((resolve, reject) => {
+const request = (method: string, params: object) => new Promise<unknown>((resolve, reject) => {
   const id = ++nextId;
   pending.set(id, { resolve, reject });
   child.stdin.write(`${JSON.stringify({ id, method, params })}\n`);
@@ -37,10 +38,12 @@ const timer = setTimeout(() => {
 }, 30_000);
 
 try {
-  const manifest = await json(path.join(ROOT, 'plugin.json'));
+  const manifest = await json<PluginIdentity>(path.join(ROOT, 'plugin.json'));
   await request('initialize', { clientInfo: { name: 'res-sky-host-check', version: manifest.version } });
   child.stdin.write(`${JSON.stringify({ method: 'initialized', params: {} })}\n`);
-  const response = await request('skills/list', { cwds: [ROOT], forceReload: true });
+  const response = await request('skills/list', { cwds: [ROOT], forceReload: true }) as {
+    data: { skills: { name: string; path: string; enabled: boolean }[]; errors?: unknown[] }[];
+  };
   const selected = response.data.flatMap((group) => group.skills)
     .filter((skill) => skill.path.includes(`/res-sky-private/${manifest.name}/${manifest.version}/`));
   const expected = (await readdir(path.join(ROOT, 'skills')))
@@ -56,10 +59,12 @@ try {
     plugin: `${manifest.name}@res-sky-private`, version: manifest.version, skills: discovered,
     allEnabled: true, pluginErrors: 0, modelInvoked: false,
     boundary: 'Native loader discovery; does not establish an authenticated model task or Shopify behavior.' };
-  await writeFile(path.join(ROOT, 'evals/results/codex-host.json'), `${JSON.stringify(result, null, 2)}\n`);
+  const output = path.join(ROOT, 'artifacts', 'evals');
+  await mkdir(output, { recursive: true });
+  await writeFile(path.join(output, 'codex-host.json'), `${JSON.stringify(result, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 } catch (error) {
-  process.stderr.write(`${error.message}\n`);
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 } finally {
   clearTimeout(timer);

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true,
+    "allowImportingTsExtensions": false,
+    "rootDir": "skills/setup/scripts",
+    "outDir": "dist/setup-helper"
+  },
+  "include": ["skills/setup/scripts/doctor.ts"]
+}
