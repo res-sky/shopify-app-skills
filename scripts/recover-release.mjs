@@ -18,8 +18,11 @@ function releaseVersion(tag) {
   return tag.slice(1);
 }
 
-function expectedZips(version) {
-  return ['claude', 'openai'].map((host) => `res-sky-shopify-${host}-${version}.zip`);
+function expectedZips(packageName, version) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(packageName ?? '')) {
+    throw new Error('The tagged source has an invalid plugin name.');
+  }
+  return ['claude', 'openai'].map((host) => `${packageName}-${host}-${version}.zip`);
 }
 
 async function list(request, endpoint) {
@@ -41,7 +44,7 @@ function matchesDigest(asset, bytes, digest) {
   return asset?.state === 'uploaded' && asset.size === bytes && asset.digest === `sha256:${digest}`;
 }
 
-async function verifyInventory(request, assets, version) {
+async function verifyInventory(request, assets, zipNames) {
   const checksums = matchingAssets(assets, checksumFile);
   if (checksums?.state !== 'uploaded') throw new Error('Release is missing its checksum inventory.');
   const contents = await request('GET', `/releases/assets/${checksums.id}`, { binary: true });
@@ -49,7 +52,7 @@ async function verifyInventory(request, assets, version) {
   if (!Array.isArray(inventory) || inventory.length !== 2 || !matchesDigest(checksums, contents.length, sha256(contents))) {
     throw new Error('Release checksum inventory could not be verified.');
   }
-  for (const name of expectedZips(version)) {
+  for (const name of zipNames) {
     const item = inventory.find(({ filename }) => filename === name);
     if (!item || !matchesDigest(matchingAssets(assets, name), item.bytes, item.sha256)) {
       throw new Error(`Release asset failed checksum verification: ${name}`);
@@ -59,6 +62,7 @@ async function verifyInventory(request, assets, version) {
 
 export async function recoverRelease({ tag, source, request, buildAssets }) {
   const version = releaseVersion(tag);
+  const zipNames = expectedZips(source.packageName, version);
   const ref = await request('GET', `/git/ref/tags/${tag}`);
   if (ref.object.sha !== source.tagObject) throw new Error(`Local tag ${tag} differs from GitHub.`);
 
@@ -67,13 +71,13 @@ export async function recoverRelease({ tag, source, request, buildAssets }) {
   let [release] = matches;
   if (release && !release.draft) {
     const assets = await list(request, `/releases/${release.id}/assets`);
-    await verifyInventory(request, assets, version);
+    await verifyInventory(request, assets, zipNames);
     return { status: 'already-published', release };
   }
 
   const notes = release?.body?.trim() || source.notes;
-  const assets = await buildAssets({ commit: source.commit, version, notes });
-  const names = [...expectedZips(version), checksumFile];
+  const names = [...zipNames, checksumFile];
+  const assets = await buildAssets({ commit: source.commit, version, notes, names });
   if (assets.size !== names.length || names.some((name) => !assets.has(name))) {
     throw new Error('Rebuilt release is missing a required asset.');
   }
@@ -98,7 +102,7 @@ export async function recoverRelease({ tag, source, request, buildAssets }) {
       throw new Error(`Draft release asset failed checksum verification: ${name}`);
     }
   }
-  await verifyInventory(request, uploaded, version);
+  await verifyInventory(request, uploaded, zipNames);
   release = await request('PATCH', endpoint, { data: { draft: false, make_latest: 'legacy' } });
   if (release.draft || release.tag_name !== tag) throw new Error(`GitHub did not publish the release for ${tag}.`);
   return { status: 'published', release };
@@ -141,11 +145,12 @@ function taggedSource(tag) {
   const commit = git('rev-parse', '--verify', `${tagRef}^{commit}`);
   git('merge-base', '--is-ancestor', baseline, commit);
   git('merge-base', '--is-ancestor', commit, 'refs/remotes/origin/main');
+  const { name: packageName } = JSON.parse(git('show', `${commit}:plugin.json`));
   const notes = `Recovered release from tagged commit ${commit}.\n\n${git('show', '-s', '--format=%s', commit)}`;
-  return { tagObject, commit, notes };
+  return { tagObject, commit, packageName, notes };
 }
 
-async function buildTaggedAssets({ commit, version, notes }) {
+async function buildTaggedAssets({ commit, version, notes, names }) {
   const scratch = await mkdtemp(path.join(tmpdir(), 'rss-release-recovery-'));
   try {
     const archive = path.join(scratch, 'source.tar');
@@ -162,7 +167,7 @@ async function buildTaggedAssets({ commit, version, notes }) {
       await prepare({}, { cwd: process.cwd(), nextRelease: { version, notes }, logger: console });
     `, '--', version, notes], options);
     const assets = new Map();
-    for (const name of [...expectedZips(version), checksumFile]) {
+    for (const name of names) {
       assets.set(name, await readFile(path.join(scratch, 'artifacts', name)));
     }
     return assets;
@@ -174,8 +179,10 @@ async function buildTaggedAssets({ commit, version, notes }) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const { values: { tag } } = parseArgs({ options: { tag: { type: 'string' } } });
   releaseVersion(tag);
-  const { repositoryUrl } = JSON.parse(await readFile(path.join(ROOT, '.releaserc.json'), 'utf8'));
-  const repository = new URL(repositoryUrl).pathname.slice(1).replace(/\.git$/, '');
+  const repository = process.env.GITHUB_REPOSITORY;
+  if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repository ?? '')) {
+    throw new Error('Set GITHUB_REPOSITORY to the current GitHub owner/repository name.');
+  }
   const token = process.env.GITHUB_TOKEN;
   if (!token) throw new Error('Set GITHUB_TOKEN with release write access.');
   const result = await recoverRelease({ tag, source: taggedSource(tag), request: githubRequest(repository, token), buildAssets: buildTaggedAssets });

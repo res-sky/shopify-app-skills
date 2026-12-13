@@ -19,6 +19,8 @@ out=pathlib.Path(sys.argv[2])
 host=sys.argv[3]
 expected=int(sys.argv[4])
 version=sys.argv[5]
+name=sys.argv[6]
+display_name=sys.argv[7]
 with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED) as z:
  for p in sorted(root.rglob('*')):
   if p.is_file():
@@ -34,10 +36,10 @@ with zipfile.ZipFile(out) as z:
  assert not any(p.startswith(('tests/','evals/','fixtures/','node_modules/','artifacts/')) for p in names)
  manifest_path='.claude-plugin/plugin.json' if host == 'claude' else 'plugin.json'
  manifest=json.loads(z.read(manifest_path))
- assert manifest['name'] == 'res-sky-shopify' and manifest['version'] == version
+ assert manifest['name'] == name and manifest['version'] == version
  assert manifest['license'] == 'MIT'
  readme=z.read('README.md').decode('utf-8').lower()
- assert 'mix systems developer toolkit' in readme and 'private pilot' not in readme
+ assert display_name.lower() in readme and 'private pilot' not in readme
  if host == 'claude':
   assert '.claude-plugin/marketplace.json' in names
   assert not any('/agents/openai.yaml' in p for p in names)
@@ -47,11 +49,12 @@ with zipfile.ZipFile(out) as z:
   assert overlay['extensions']['com.openai']['onboardingSkill'] == './skills/setup/SKILL.md'
 `;
   for (const host of ['claude', 'openai']) {
-    const filename = `res-sky-shopify-${host}-${validation[host].version}.zip`;
+    const { name, displayName, version, skills } = validation[host];
+    const filename = `${name}-${host}-${version}.zip`;
     const file = path.join(directory, filename);
-    execFileSync('python3', ['-c', script, path.join(root, 'dist', host), file, host, String(validation[host].skills.length), validation[host].version], { stdio: 'pipe' });
+    execFileSync('python3', ['-c', script, path.join(root, 'dist', host), file, host, String(skills.length), version, name, displayName], { stdio: 'pipe' });
     const bytes = await readFile(file);
-    inventory.push({ host, filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), skills: validation[host].skills });
+    inventory.push({ host, filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), skills });
   }
   await writeFile(path.join(directory, 'checksums.json'), `${JSON.stringify(inventory, null, 2)}\n`);
   return inventory;

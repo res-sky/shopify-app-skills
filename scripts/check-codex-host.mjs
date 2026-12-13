@@ -42,9 +42,9 @@ try {
   child.stdin.write(`${JSON.stringify({ method: 'initialized', params: {} })}\n`);
   const response = await request('skills/list', { cwds: [ROOT], forceReload: true });
   const selected = response.data.flatMap((group) => group.skills)
-    .filter((skill) => skill.path.includes(`/res-sky-private/res-sky-shopify/${manifest.version}/`));
+    .filter((skill) => skill.path.includes(`/res-sky-private/${manifest.name}/${manifest.version}/`));
   const expected = (await readdir(path.join(ROOT, 'skills')))
-    .map((name) => `res-sky-shopify:${name}`).sort();
+    .map((name) => `${manifest.name}:${name}`).sort();
   const discovered = selected.map((skill) => skill.name).sort();
   const relevantErrors = response.data.flatMap((group) => group.errors ?? [])
     .filter((error) => JSON.stringify(error).includes('/res-sky-private/'));
@@ -53,7 +53,7 @@ try {
     throw new Error(JSON.stringify({ expected, discovered, relevantErrors, enabled: selected.map((s) => s.enabled) }));
   }
   const result = { check: 'Codex native skills/list', status: 'passed', date: new Date().toISOString(),
-    plugin: 'res-sky-shopify@res-sky-private', version: manifest.version, skills: discovered,
+    plugin: `${manifest.name}@res-sky-private`, version: manifest.version, skills: discovered,
     allEnabled: true, pluginErrors: 0, modelInvoked: false,
     boundary: 'Native loader discovery; does not establish an authenticated model task or Shopify behavior.' };
   await writeFile(path.join(ROOT, 'evals/results/codex-host.json'), `${JSON.stringify(result, null, 2)}\n`);

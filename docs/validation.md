@@ -1,5 +1,32 @@
 # Private pilot verification history
 
+## Published v0.2.0 pilot on 13 December 2026
+
+The [Release run](https://github.com/res-sky/mix-systems-developer-toolkit/actions/runs/49108419076)
+passed at `3dae4b486dff8fe3de83c946f87881134eda87c8`. The published
+[`v0.2.0` tag and release](https://github.com/res-sky/mix-systems-developer-toolkit/releases/tag/v0.2.0)
+use that revision. Both downloaded archives matched `checksums.json` and GitHub's
+asset digests. Their manifests reported `0.2.0` and all 23 expected skills.
+
+Claude Code 2.1.310 loaded the published ZIP in a fresh session and listed all
+23 namespaced commands. Codex CLI 0.163.0 installed the published package from a
+temporary marketplace. A fresh ephemeral thread discovered all 23 skills
+enabled, and all 78 installed files matched the archive. Both hosts discovered
+`setup` and `admin-graphql`. These checks exercised the native loaders without
+starting a model turn. Claude strict validation flagged a missing description in
+the v0.2.0 marketplace manifest, a separate public-submission check.
+
+## Naming migration candidate on 13 December 2026
+
+A local Semantic Release preparation built both `shopify-app-skills` ZIPs at
+`0.3.0`. The archives passed checksum verification. Claude Code 2.1.310 loaded
+all 23 new commands from the Claude ZIP and passed strict marketplace
+validation. Codex CLI 0.163.0 loaded all 23 new skills in a fresh ephemeral
+thread and verified all 78 installed files against the extracted Codex ZIP.
+The historical recovery regression retained the `res-sky-shopify` filenames
+for `v0.2.0`. A read-only recovery check also verified the published inventory
+with the proposed repository slug in a controlled GitHub API fixture.
+
 ## Release candidate preflight on 13 December 2026
 
 Node.js 24.22.2 and pnpm 11.19.0 passed the frozen install and baseline check.
@@ -8,8 +35,7 @@ Playwright fixture journeys passed on localhost. The Node tests cover invocation
 through a trusted Cargo symlink and rejection of a symlink into the project.
 Both local ZIPs matched the generated SHA-256 inventory. A separate macOS
 install downloaded all locked dependencies into an empty store using the
-recovery install flags. The private GitHub release and fresh host loading
-remain to be verified after merge.
+recovery install flags.
 
 ## Review fixes for `a2b9c7b`
 

@@ -1,9 +1,9 @@
-# Mix Systems Developer Toolkit support
+# Shopify App Engineering Toolkit support
 
 Owner-review draft for `/shopify-app-engineering/support`. It uses the existing
 sitewide footer support route and adds no new mailbox, form, or support promise.
 
-For questions about Mix Systems Developer Toolkit, use the website footer's
+For questions about Shopify App Engineering Toolkit, use the website footer's
 **Contact support** link and identify the toolkit in your message.
 
 For setup or behavior reports, include:

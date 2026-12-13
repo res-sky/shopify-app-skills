@@ -1,5 +1,16 @@
 # Installed-host verification
 
+Releases built with the `shopify-app-skills` plugin ID install as a new plugin.
+Use the ZIP attached to the intended release and select `shopify-app-skills`
+in your host. The skill IDs are unchanged, and their invocations use the new
+namespace, such as `shopify-app-skills:setup`. Earlier releases are still
+available under the `res-sky-shopify` ID.
+
+See the [published v0.2.0 pilot checks](validation.md#published-v020-pilot-on-13-december-2026)
+for the latest evidence under the earlier identity.
+
+## October 2026 installation
+
 Observed on 2026-10-25. Both hosts were initially installed at 0.1.0, then
 updated to private 0.1.1 after the live pilot informed E2E guidance.
 

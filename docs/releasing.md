@@ -42,6 +42,11 @@ release refs and publish the GitHub Release. It does not commit generated files
 to `main`. Keep the version-tag rules compatible with the release workflow, and
 make sure a squash-merge title uses the intended Conventional Commit type.
 
+The workflow guard uses the GitHub repository ID so it survives a repository
+rename. Semantic Release uses the checkout's `origin`, and recovery uses the
+runner's `GITHUB_REPOSITORY`. When the naming change is merged, update local
+clones to the new origin after the GitHub rename.
+
 Use `pnpm run release:dry-run` with GitHub authentication configured to inspect
 the release decision and generated notes without publishing. `pnpm run package`
 builds the two local archives without creating a GitHub Release.
@@ -55,10 +60,12 @@ have no work to do because it sees the tag in Git history.
 
 Recovery verifies that the tag matches GitHub and points to a commit on
 `origin/main`. It rebuilds from that commit in a temporary directory using the
-tag's lockfile and release preparation. An existing draft keeps its release
-ID and notes. If no draft exists, recovery opens one and records the tagged
-commit in its notes. It keeps valid assets, replaces incomplete or mismatched
-copies of the expected assets on the draft, and verifies both ZIPs against
+tag's lockfile and release preparation. The plugin ID in the tagged manifest
+determines the archive names, so `v0.2.0` keeps its original `res-sky-shopify`
+prefix and releases with the new ID use `shopify-app-skills`. An existing draft
+keeps its release ID and notes. If no draft exists, recovery opens one and
+records the tagged commit in its notes. It keeps valid assets, replaces any
+incomplete or mismatched copies on the draft, and verifies both ZIPs against
 `checksums.json` before publishing. Other draft attachments are left in place.
 
 If recovery stops partway through, dispatch it again with the same tag. A

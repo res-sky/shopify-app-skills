@@ -1,4 +1,4 @@
-# Website pages for Mix Systems Developer Toolkit
+# Website pages for Shopify App Engineering Toolkit
 
 Prepared on 2026-10-25 after the user selected discount-mixer.com and authorized
 creating the pages. The overview and support pages, plus product-specific
@@ -7,10 +7,14 @@ sections in the existing Privacy and Terms pages, are implemented in the
 evidence of published pages or a submission-ready package. The live site has
 not been changed.
 
+Update the website draft copy and footer label to Shopify App Engineering
+Toolkit before deploying the site. The approved name keeps the existing route
+and policy anchors.
+
 ## Chosen approach
 
 Use a dedicated `/shopify-app-engineering` section on the existing Discount
-Mixer domain. Brand the section **Mix Systems Developer Toolkit** and identify
+Mixer domain. Brand the section **Shopify App Engineering Toolkit** and identify
 **RES SKY** in the Toolkit sections of the existing Privacy and Terms pages.
 Explain that this is a Shopify app-development plugin for coding agents, with
 one product link in the existing Product footer group.
@@ -78,7 +82,7 @@ nonexistent translations. Copy describes a release candidate, does not claim a
 public store listing, and does not invent installation/source links. Long-form
 copy uses a narrower text measure and consistent vertical section spacing. The
 overview has no CTA section or related-page cards. The footer adds one
-code-owned **Mix Systems Developer Toolkit** link under Product, omits it on the
+code-owned toolkit link under Product, omits it on the
 overview itself, and removes duplicate reserved paths from Sanity footer data.
 The existing site-wide support link remains the contact entry point. Privacy
 covers the data categories and purposes involved in agent work, host/provider
