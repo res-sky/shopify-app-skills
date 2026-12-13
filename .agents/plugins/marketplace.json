@@ -1,11 +1,11 @@
 {
   "name": "res-sky-private",
   "interface": {
-    "displayName": "Mix Systems Developer Toolkit"
+    "displayName": "Shopify App Engineering Toolkit"
   },
   "plugins": [
     {
-      "name": "res-sky-shopify",
+      "name": "shopify-app-skills",
       "version": "0.1.3",
       "source": {
         "source": "local",

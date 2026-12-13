@@ -1,12 +1,12 @@
-# Mix Systems Developer Toolkit terms
+# Shopify App Engineering Toolkit terms
 
-Scope notes for the Mix Systems Developer Toolkit section in the existing
+Scope notes for the Shopify App Engineering Toolkit section in the existing
 Terms page. This page and its Toolkit section are not published. The exact
 listing URL must be verified after the website release.
 
 ## Provider and product
 
-RES SKY provides the Mix Systems Developer Toolkit, a package of development
+RES SKY provides the Shopify App Engineering Toolkit, a package of development
 workflows and supporting files for compatible coding-agent environments. The
 package does not itself provide a hosted Shopify app, merchant subscription,
 app-store listing approval or permission to act on a store.

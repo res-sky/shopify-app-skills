@@ -1,12 +1,12 @@
-# Mix Systems Developer Toolkit privacy
+# Shopify App Engineering Toolkit privacy
 
-Technical scope notes for the Mix Systems Developer Toolkit section in the
+Technical scope notes for the Shopify App Engineering Toolkit section in the
 existing Privacy page. This page and its Toolkit section are not published. The
 exact listing URL must be verified after the website release.
 
 ## Provider and scope
 
-RES SKY provides the Mix Systems Developer Toolkit under the Mix Systems
+RES SKY provides the Shopify App Engineering Toolkit under the Mix Systems
 commercial name. The page covers the package and its host/connected-tool data
 handling. It links to the existing site-wide privacy policy for website and
 cookie practices; do not repeat support contact instructions on this page.

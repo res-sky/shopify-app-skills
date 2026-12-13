@@ -50,7 +50,7 @@ export async function validatePackage(root, host = 'openai') {
     check(!settings.apps && !settings.hooks, 'Public-incompatible component unexpectedly included');
     const ui = settings.interface;
     for (const key of ['displayName', 'shortDescription', 'longDescription', 'developerName']) check(typeof ui?.[key] === 'string' && ui[key].trim(), `Missing interface ${key}`);
-    check(ui.displayName.length <= 30, 'Listing display name exceeds 30 characters');
+    check(ui.displayName.length <= 80, 'Package display name exceeds 80 characters');
     check(ui.shortDescription.length <= 30, 'Listing subtitle exceeds 30 characters');
     check(ui.longDescription.length <= 4000, 'Listing description exceeds 4000 characters');
     check(ui.developerName.length <= 80, 'Listing developer name exceeds 80 characters');
@@ -69,7 +69,7 @@ export async function validatePackage(root, host = 'openai') {
   } else {
     const allowed = new Set(['name', 'displayName', 'version', 'description', 'author', 'license', 'icon', 'keywords', 'homepage', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']);
     for (const key of Object.keys(manifest)) check(allowed.has(key), `Unexpected Claude field: ${key}`);
-    check(manifest.displayName === 'Mix Systems Developer Toolkit', 'Claude display name is out of sync');
+    check(typeof manifest.displayName === 'string' && manifest.displayName.trim(), 'Missing Claude display name');
     check(manifest.author.name === 'Mix Systems', 'Claude publisher label is out of sync');
     await assertPng(root, manifest.icon, 48);
     for (const key of ['homepage', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) {
@@ -77,6 +77,7 @@ export async function validatePackage(root, host = 'openai') {
     }
     const marketplace = await json(path.join(root, '.claude-plugin/marketplace.json'));
     check(marketplace.name === 'mix-systems-shopify' && marketplace.plugins?.length === 1, 'Claude public marketplace metadata is invalid');
+    check(typeof marketplace.description === 'string' && marketplace.description.trim(), 'Claude marketplace description is required');
     check(marketplace.plugins[0].name === manifest.name && marketplace.plugins[0].source === './', 'Claude marketplace entry differs from plugin identity');
   }
   const skills = await skillsIn(root);
@@ -117,7 +118,8 @@ export async function validatePackage(root, host = 'openai') {
   const readme = await readFile(path.join(root, 'README.md'), 'utf8');
   check(readme.split(/\s+/).length >= 40, 'README too short');
   check(!/private pilot|unlicensed|no public redistribution/i.test(readme), 'Private-pilot copy remains in release README');
-  return { name: manifest.name, version: manifest.version, skills: [...names].sort(), files: allFiles.length };
+  const displayName = host === 'claude' ? manifest.displayName : manifest.extensions['com.openai'].interface.displayName;
+  return { name: manifest.name, displayName, version: manifest.version, skills: [...names].sort(), files: allFiles.length };
 }
 
 export async function validateBuild(root = ROOT) {
@@ -128,6 +130,9 @@ export async function validateBuild(root = ROOT) {
   const source = await json(path.join(root, 'plugin.json'));
   assert.equal(source.version, openai.version, 'Build is stale');
   for (const host of ['claude', 'openai']) {
+    const build = host === 'claude' ? claude : openai;
+    assert.equal(build.name, source.name, `${host} plugin ID differs from source`);
+    assert.equal(build.displayName, source.extensions['com.openai'].interface.displayName, `${host} display name differs from source`);
     const shipped = await filesIn(path.join(root, 'dist', host));
     for (const file of shipped) {
       const relative = path.relative(path.join(root, 'dist', host), file);

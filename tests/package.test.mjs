@@ -20,9 +20,13 @@ test('both hosts ship the same complete skill/resource source', async () => {
   }
 });
 
-test('OpenAI listing targets all supported countries', async () => {
+test('OpenAI listing targets all supported countries and fits the public title limit', async () => {
   const manifest = await json(path.join(ROOT, 'plugin.json'));
+  const listing = await json(path.join(ROOT, 'publication/listing-draft.json'));
   assert.deepEqual(manifest.extensions['com.openai'].publication.countries, []);
+  const { interface: metadata, publication } = listing.extensions['com.openai'];
+  assert.deepEqual(publication.countries, []);
+  assert(metadata.displayName.trim().length > 0 && metadata.displayName.length <= 30);
 });
 
 test('release preparation stages the configured GitHub assets with matching checksums', async (t) => {

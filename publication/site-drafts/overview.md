@@ -1,4 +1,4 @@
-# Mix Systems Developer Toolkit
+# Shopify App Engineering Toolkit
 
 Owner-review copy for `/shopify-app-engineering`. This page is not published.
 
@@ -41,7 +41,7 @@ This is an independent developer tool. Shopify's official documentation and
 Toolkit establish platform contracts; project policy and actual test results
 determine what a change is ready to do.
 
-Place one Mix Systems Developer Toolkit link in the existing Product footer
+Place one Shopify App Engineering Toolkit link in the existing Product footer
 group. Keep the site-wide Support link as the contact entry point. The overview
 uses inline policy links where relevant and has no separate support CTA or
 related-page cards. Keep release-status text and claims aligned with the shipped

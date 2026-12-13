@@ -1,4 +1,4 @@
-# Mix Systems Developer Toolkit
+# Shopify App Engineering Toolkit
 
 Shopify app development skills for coding agents. The package combines an end-to-end delivery workflow with focused guidance for admin and storefront UI, APIs, persistence, background jobs, caching, Shopify Functions, and tests.
 
@@ -36,6 +36,6 @@ pnpm run package
 
 To update the development runtime, edit `.nvmrc`. For a pnpm upgrade, update `packageManager` and run `pnpm install` to keep the lockfile aligned. Release archives contain the skills, shared references, manifests, artwork, README, notice and MIT licence.
 
-The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same skills and stable technical identifier, `res-sky-shopify`.
+The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same skills and stable technical identifier, `shopify-app-skills`.
 
 See [validation evidence](docs/validation.md), [evaluation scenarios](docs/forward-test.md), [private semantic releases](docs/releasing.md), and [release preparation](publication/README.md) for current checks and the remaining account and publication steps.

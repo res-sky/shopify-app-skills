@@ -1,11 +1,13 @@
 # Public release preparation
 
-This folder tracks package preparation. It is not itself part of either plugin archive. The stable technical plugin ID is `res-sky-shopify`; the user-facing product name is **Mix Systems Developer Toolkit**, and the commercial publisher label is **Mix Systems**.
+This folder tracks package preparation. It is not itself part of either plugin archive. The stable technical plugin ID is `shopify-app-skills`; the user-facing product name is **Shopify App Engineering Toolkit**, and the commercial publisher label is **Mix Systems**.
+
+The [ChatGPT and Codex listing draft](listing-draft.json) uses **Shopify App Skills Toolkit** for the public title. The full product name is used in the packages and the Claude listing. OpenAI allows up to 80 characters in package validation and 30 in the final directory listing. [OpenAI submission limits](https://developers.openai.com/plugins/deploy/submission-errors)
 
 ## Prepared in source
 
 - Applied the MIT License with `Copyright (c) 2026 RES SKY LTD`.
-- Synchronized the OpenAI/Codex listing, Claude manifest, maintainer README, release README, notice, icon, and marketplace display label.
+- Updated the OpenAI/Codex listing, Claude manifest, maintainer README, release README, notice, icon, and marketplace display label.
 - Prepared the skills and their shared references for both hosts. The current source adds app foundation, Admin GraphQL, editions, billing and launch workflows. The package contains instructions and a local setup probe, while commerce and store operations use the consuming app and the host's configured tools.
 - Added a square 256 × 256 PNG listing icon and selected `./assets/logo.png` for both host packages. The current icon is retained; no dark icon or brand-color overrides are set.
 - The setup skill uses the separate official Shopify AI Toolkit for full Shopify-specific operation and explains how to continue with equivalent verified evidence where available.

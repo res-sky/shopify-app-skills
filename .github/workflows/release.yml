@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.repository == 'res-sky/mix-systems-developer-toolkit' && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1443589899' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

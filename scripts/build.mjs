@@ -3,7 +3,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, json, skillsIn } from './lib.mjs';
 
-const title = (value) => value.split('-').map((part) => part === 'sdlc' ? 'SDLC' : part === 'e2e' ? 'E2E' : part[0].toUpperCase() + part.slice(1)).join(' ');
+const title = (value) => value.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' ');
+const skillTitles = {
+  'admin-graphql': 'Shopify Admin GraphQL',
+  'admin-ui': 'Shopify Embedded Admin UI',
+  'api-client': 'Storefront API Client',
+  'e2e': 'Browser Testing',
+  'function-change': 'Shopify Functions',
+  'sdlc': 'Shopify App Delivery',
+  'setup': 'Shopify App Setup',
+  'storefront-flow': 'Shopper Interactions',
+};
 const writeJson = async (file, data) => {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
@@ -25,10 +35,11 @@ export async function build(root = ROOT) {
     await cp(path.join(root, 'docs/release-readme.md'), path.join(directory, 'README.md'));
     if (host === 'openai') {
       for (const skill of skills) {
+        const displayName = skillTitles[skill.name] ?? `Shopify ${title(skill.name)}`;
         const ui = [
           'interface:',
-          `  display_name: ${JSON.stringify(`Shopify ${title(skill.name)}`)}`,
-          `  short_description: ${JSON.stringify(`Shopify ${title(skill.name)} workflow and checks`)}`,
+          `  display_name: ${JSON.stringify(displayName)}`,
+          `  short_description: ${JSON.stringify(`${displayName} workflow and checks`)}`,
           `  default_prompt: ${JSON.stringify(`Use $${skill.name} for the requested Shopify app task.`)}`,
           '',
         ].join('\n');
@@ -47,6 +58,7 @@ export async function build(root = ROOT) {
       });
       await writeJson(path.join(directory, '.claude-plugin', 'marketplace.json'), {
         name: 'mix-systems-shopify', owner: { name: manifest.author.name },
+        description: manifest.description,
         plugins: [{ name: manifest.name, source: './', description: manifest.description }],
       });
     } else {
@@ -63,6 +75,7 @@ export async function build(root = ROOT) {
   const entry = { name: manifest.name, version: manifest.version };
   await writeJson(path.join(root, '.claude-plugin', 'marketplace.json'), {
     name: 'res-sky-private', owner: manifest.author,
+    description: manifest.description,
     plugins: [{ ...entry, source: './dist/claude', description: manifest.description }],
   });
   await writeJson(path.join(root, '.agents', 'plugins', 'marketplace.json'), {

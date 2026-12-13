@@ -4,18 +4,20 @@ import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ROOT } from '../scripts/lib.mjs';
+import { ROOT, json } from '../scripts/lib.mjs';
 import { recoverRelease } from '../scripts/recover-release.mjs';
 import { prepare } from '../scripts/semantic-release-prepare.mjs';
 
-const tag = 'v0.2.0';
+const tag = 'v0.3.0';
 const version = tag.slice(1);
-const source = { tagObject: 'tag-object', commit: 'tagged-commit', notes: 'Release notes for the tagged commit.' };
-const claude = `res-sky-shopify-claude-${version}.zip`;
-const openai = `res-sky-shopify-openai-${version}.zip`;
+const { name: packageName } = await json(path.join(ROOT, 'plugin.json'));
+const source = { tagObject: 'tag-object', commit: 'tagged-commit', packageName, notes: 'Release notes for the tagged commit.' };
+const claude = `${packageName}-claude-${version}.zip`;
+const openai = `${packageName}-openai-${version}.zip`;
+const names = [claude, openai, 'checksums.json'];
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-function fixtureGitHub() {
+function fixtureGitHub(expectedTag = tag) {
   let release;
   let nextId = 1;
   const assets = new Map();
@@ -28,16 +30,16 @@ function fixtureGitHub() {
   const fixture = {
     assets, writes, addAsset,
     tagObject: source.tagObject,
-    seedDraft(body) { release = { id: 1, tag_name: tag, draft: true, body }; },
+    seedDraft(body) { release = { id: 1, tag_name: expectedTag, draft: true, body }; },
     async request(method, endpoint, { data, binary } = {}) {
       const url = new URL(endpoint, 'https://example.invalid');
       if (method !== 'GET') writes.push([method, endpoint]);
-      if (method === 'GET' && url.pathname === `/git/ref/tags/${tag}`) return { object: { sha: fixture.tagObject } };
+      if (method === 'GET' && url.pathname === `/git/ref/tags/${expectedTag}`) return { object: { sha: fixture.tagObject } };
       if (method === 'GET' && url.pathname === '/releases') return release ? [{ ...release }] : [];
       if (method === 'POST' && url.pathname === '/releases') {
         assert(!release, 'Only one release may be created');
         assert.equal(data.target_commitish, source.commit);
-        assert.equal(data.tag_name, tag);
+        assert.equal(data.tag_name, expectedTag);
         assert.equal(data.draft, true);
         release = { id: 1, ...data };
         return { ...release };
@@ -87,11 +89,11 @@ test('release recovery for an existing tag', async (t) => {
   }
   await prepare({}, { cwd: directory, nextRelease: { version, notes: source.notes }, logger: { log() {} } });
   const expected = new Map();
-  for (const name of [claude, openai, 'checksums.json']) {
+  for (const name of names) {
     expected.set(name, await readFile(path.join(directory, 'artifacts', name)));
   }
   const buildAssets = async (input) => {
-    assert.deepEqual(input, { version, commit: source.commit, notes: source.notes });
+    assert.deepEqual(input, { version, commit: source.commit, notes: source.notes, names });
     return expected;
   };
 
@@ -155,5 +157,26 @@ test('release recovery for an existing tag', async (t) => {
     github.tagObject = 'different-tag-object';
     await assert.rejects(recoverRelease({ tag, source, request: github.request, buildAssets }), /differs from GitHub/);
     assert.deepEqual(github.writes, []);
+  });
+
+  await t.test('rebuilds an older tagged release using the plugin ID from that tag', async () => {
+    const oldTag = 'v0.2.0';
+    const oldSource = { ...source, packageName: 'res-sky-shopify' };
+    const github = fixtureGitHub(oldTag);
+    const files = new Map([
+      ['res-sky-shopify-claude-0.2.0.zip', Buffer.from('historical Claude package')],
+      ['res-sky-shopify-openai-0.2.0.zip', Buffer.from('historical OpenAI package')],
+    ]);
+    const inventory = Array.from(files, ([filename, bytes]) => ({ filename, bytes: bytes.length, sha256: digest(bytes) }));
+    files.set('checksums.json', Buffer.from(JSON.stringify(inventory)));
+    const result = await recoverRelease({
+      tag: oldTag, source: oldSource, request: github.request,
+      buildAssets: async ({ names: requestedNames }) => {
+        assert.deepEqual(requestedNames, [...files.keys()]);
+        return files;
+      },
+    });
+    assert.equal(result.status, 'published');
+    assert.deepEqual([...github.assets.keys()], [...files.keys()]);
   });
 });
