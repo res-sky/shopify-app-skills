@@ -47,9 +47,7 @@ jobs:
 
       - name: Check dispatch inputs
         if: inputs.sync_marketplace && inputs.recover_tag != ''
-        run: |
-          echo 'Choose either release recovery or marketplace sync.' >&2
-          exit 1
+        run: bash scripts/ci/reject-conflicting-release-inputs.sh
 
       - name: Recover an existing release tag
         if: github.event_name == 'workflow_dispatch' && inputs.recover_tag != ''
@@ -87,25 +85,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RECOVER_TAG: ${{ inputs.recover_tag }}
           MARKETPLACE_ONLY: ${{ inputs.sync_marketplace }}
-        run: |
-          tag="$RECOVER_TAG"
-          if [[ "$MARKETPLACE_ONLY" == true ]]; then
-            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          elif [[ -z "$tag" ]]; then
-            tag=$(git for-each-ref --count=1 --points-at "$GITHUB_SHA" --sort=-version:refname --format='%(refname:short)' 'refs/tags/v*')
-            if [[ -z "$tag" ]]; then
-              echo 'This commit did not publish a release.'
-              exit 0
-            fi
-          fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
-          git merge-base --is-ancestor "$commit" HEAD
-          if ! git merge-base --is-ancestor v0.3.1 "$commit"; then
-            echo 'This historical package predates the marketplace layout.'
-            exit 0
-          fi
-          printf 'tag=%s\ncommit=%s\n' "$tag" "$commit" >> "$GITHUB_OUTPUT"
+        run: bash scripts/ci/select-published-packages.sh
 
   verify-published-packages:
     needs: release
@@ -122,20 +102,14 @@ jobs:
           node-version-file: .nvmrc
           install: false
       - name: Install authoring dependencies and pinned native hosts
-        run: |
-          pnpm install --frozen-lockfile
-          npm install --prefix "$RUNNER_TEMP/toolkit-hosts" --no-package-lock --no-audit --no-fund @anthropic-ai/claude-code@2.1.310 @openai/codex@0.163.0
-          echo "$RUNNER_TEMP/toolkit-hosts/node_modules/.bin" >> "$GITHUB_PATH"
+        run: bash scripts/ci/install-verification-hosts.sh
       - name: Verify and stage the exact published archives
         id: stage
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.release.outputs.tag }}
           COMMIT: ${{ needs.release.outputs.commit }}
-        run: |
-          node scripts/stage-marketplace.ts --tag "$TAG" --commit "$COMMIT" --destination "$RUNNER_TEMP/toolkit-marketplace"
-          digest=$(sha256sum "$RUNNER_TEMP/toolkit-marketplace/distribution.json")
-          echo "digest=${digest%% *}" >> "$GITHUB_OUTPUT"
+        run: bash scripts/ci/stage-published-marketplace.sh verify
       - name: Check fresh Claude Code and Codex loading through Git
         run: node scripts/check-marketplace-hosts.ts --directory "$RUNNER_TEMP/toolkit-marketplace"
 
@@ -159,8 +133,4 @@ jobs:
           TAG: ${{ needs.release.outputs.tag }}
           COMMIT: ${{ needs.release.outputs.commit }}
           VERIFIED_DIGEST: ${{ needs.verify-published-packages.outputs.receipt_sha256 }}
-        run: |
-          node scripts/stage-marketplace.ts --tag "$TAG" --commit "$COMMIT" --destination "$RUNNER_TEMP/toolkit-marketplace"
-          digest=$(sha256sum "$RUNNER_TEMP/toolkit-marketplace/distribution.json")
-          test "${digest%% *}" = "$VERIFIED_DIGEST"
-          node scripts/publish-marketplace.ts --directory "$RUNNER_TEMP/toolkit-marketplace"
+        run: bash scripts/ci/stage-published-marketplace.sh publish

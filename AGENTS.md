@@ -21,6 +21,10 @@ functions a named signature with an explicit return type in the local
 helpers can take one or two obvious positional primitives. Preserve the
 repository's existing import conventions.
 
+Put multi-line GitHub Actions shell steps in purpose-named Bash files under
+`scripts/ci/` and invoke them from the workflow. Keep single commands and
+step conditions, permissions, and inputs and outputs in YAML.
+
 Run `pnpm run check`, `pnpm run test:e2e`, and `pnpm run package` after relevant
 changes. Tests must verify decisions or observable behavior, not exact prose.
 Record actual evidence and distinguish controlled fixtures from live Shopify.
