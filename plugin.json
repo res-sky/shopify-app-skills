@@ -36,7 +36,7 @@
         ]
       },
       "publication": {
-        "release_notes": "Adds app setup, Admin GraphQL, app editions, billing and launch workflows, with broader Shopify Function and theme extension guidance.",
+        "release_notes": "Ships the compiled setup probe as standard Node.js ESM and fixes invocation through symlinked paths.",
         "countries": []
       }
     }
