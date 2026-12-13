@@ -67,30 +67,31 @@ in [publication](../publication/README.md).
 ## Private Git marketplace
 
 After the first successful marketplace delivery, team members with Git read
-access to `res-sky/shopify-app-skills` can register the marketplace once. Use the
-`chore/plugin-marketplace` branch, which contains the exact released packages.
+access to `res-sky/shopify-app-skills` can register the `mix-systems` marketplace
+once. Use the `chore/plugin-marketplace` branch, which contains the exact released
+packages.
 
 **Claude Code**
 
 ```sh
 claude plugin marketplace add 'res-sky/shopify-app-skills#chore/plugin-marketplace'
-claude plugin install shopify-app-skills@mix-systems-shopify-private
+claude plugin install shopify-app-skills@mix-systems
 ```
 
 Start a fresh session. Enable auto-update for this marketplace in Claude Code
-or run `claude plugin marketplace update mix-systems-shopify-private` and then
-`claude plugin update shopify-app-skills@mix-systems-shopify-private`.
+or run `claude plugin marketplace update mix-systems` and then
+`claude plugin update shopify-app-skills@mix-systems`.
 [Claude Code private marketplaces](https://code.claude.com/docs/en/plugins/host-marketplace)
 
 **Codex**
 
 ```sh
 codex plugin marketplace add res-sky/shopify-app-skills --ref chore/plugin-marketplace
-codex plugin add shopify-app-skills@mix-systems-shopify-private
+codex plugin add shopify-app-skills@mix-systems
 ```
 
 Start a fresh session. Run
-`codex plugin marketplace upgrade mix-systems-shopify-private` to refresh the
+`codex plugin marketplace upgrade mix-systems` to refresh the
 Git-backed catalog. For a managed ChatGPT workspace, an authorized admin can
 import the private repository with the same branch and leave **Path** empty.
 The workspace integration then syncs daily.

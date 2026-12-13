@@ -77,11 +77,12 @@ discovery in a fresh Claude Code session and skill discovery in a fresh Codex
 thread without a model turn. Job logs include the archive digests and counts.
 
 After both host checks pass, the next job verifies the same receipt and updates
-`chore/plugin-marketplace` in this private repository. The branch contains both
-catalogs, the extracted ZIP contents, and `distribution.json` identifying the
-source tag, commit, and archive hashes. The branch updates use fast-forward
-pushes. Repeating the same sync leaves the existing commit in place, and a
-recovered historical version cannot replace the latest marketplace package.
+`chore/plugin-marketplace` in this private repository. The branch contains the
+Claude Code and Codex catalogs named `mix-systems`, the extracted ZIP contents,
+and `distribution.json` with the source tag, commit, and archive hashes. Branch
+updates use fast-forward pushes. Repeating the same sync leaves the existing
+commit in place. A recovered historical version cannot replace the latest
+marketplace package.
 
 Set the repository Actions variable `TOOLKIT_PRIVATE_MARKETPLACE` to `false`
 to pause automatic branch delivery. GitHub Releases and host checks continue.

@@ -18,6 +18,7 @@ const hashes = async (directory: string) => Promise.all((await filesIn(directory
 
 const verify = async (directory: string) => {
   const receipt = await json<DistributionReceipt>(path.join(directory, MARKETPLACE_RECEIPT));
+  assert.equal(receipt.marketplace, MARKETPLACE_NAME);
   const version = receipt.tag.slice(1);
   const scratch = await realpath(await mkdtemp(path.join(tmpdir(), 'shopify-marketplace-hosts-')));
   try {
