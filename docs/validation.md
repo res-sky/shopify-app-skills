@@ -1,10 +1,49 @@
 # Private pilot verification history
 
+## Release candidate preflight on 13 December 2026
+
+Node.js 24.22.2 and pnpm 11.19.0 passed the frozen install and baseline check.
+Both 23-skill packages validated, all 25 Node tests passed, and all four
+Playwright fixture journeys passed on localhost. The Node tests cover invocation
+through a trusted Cargo symlink and rejection of a symlink into the project.
+Both local ZIPs matched the generated SHA-256 inventory. A separate macOS
+install downloaded all locked dependencies into an empty store using the
+recovery install flags. The private GitHub release and fresh host loading
+remain to be verified after merge.
+
+## Review fixes for `a2b9c7b`
+
+Node.js 24.22.2 ran the package checks and regression tests for project-local
+command shadowing, interrupted release uploads, and repeat recovery. A CLI
+smoke test archived a local `v0.2.0` tag on `a2b9c7b`, rebuilt both ZIPs using
+the installed test dependencies, and sent the assets to a mock GitHub API.
+The retry verified the existing release and made no writes. GitHub credentials,
+fresh registry installation in the recovery runner and remote publication were
+outside this check. Playwright could not bind its local fixture server in the
+sandbox.
+
+## Expanded workflow authoring checks
+
+Both host packages validated with 23 skills and all 19 Node tests passed. An
+isolated repository exercised Semantic Release from the `v0.1.3` baseline with
+a `feat:` commit. It created `v0.2.0` on the unchanged source commit, built both
+versioned ZIPs and their checksum inventory, and skipped a duplicate release on
+retry. The GitHub publisher selected and named all three assets correctly, and
+both uploaded payloads matched the recorded checksums when tested against a
+mock GitHub API. The isolated check used a local Git remote.
+
+The environment rejected the browser fixture's localhost bind in that run.
+GitHub Actions runs the browser suite before publishing. Live app onboarding, billing,
+new Function targets and a comparison on a second app are still open. See the
+[evaluation scenarios](../evals/scenarios.md).
+
+## October 2026 pilot
+
 Observed on 2026-10-25. These results describe the private source and controlled
 pilot; they do not certify every workflow or a public-store submission.
-This evidence record describes the installed private package version 0.1.1.
-The current source manifest is 0.1.2 with the Mix Systems commercial identity;
-it has been rebuilt but not installed in either host. The independent evaluation
+This pilot describes the installed private package version 0.1.1.
+The v0.1.2 source with the Mix Systems commercial identity was rebuilt but not
+installed in either host during this pilot. The independent evaluation
 and four controlled Chrome journeys exercised 0.1.0; fixture code is unchanged.
 Version 0.1.1 adds startup, networking and diagnostic guidance learned from the
 live attempt, with a

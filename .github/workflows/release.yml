@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      recover_tag:
+        description: Existing release tag to recover, for example v0.2.0
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semantic-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'res-sky/mix-systems-developer-toolkit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: .nvmrc
+          cache: true
+          install: false
+
+      - name: Require the existing release baseline
+        run: node scripts/check-release-baseline.mjs
+
+      - name: Recover an existing release tag
+        if: github.event_name == 'workflow_dispatch' && inputs.recover_tag != ''
+        run: node scripts/recover-release.mjs --tag "$RECOVER_TAG"
+        env:
+          RECOVER_TAG: ${{ inputs.recover_tag }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        if: github.event_name != 'workflow_dispatch' || inputs.recover_tag == ''
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate packages and run Node tests
+        if: github.event_name != 'workflow_dispatch' || inputs.recover_tag == ''
+        run: pnpm run check
+
+      - name: Install the Playwright browser
+        if: github.event_name != 'workflow_dispatch' || inputs.recover_tag == ''
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run browser fixture tests
+        if: github.event_name != 'workflow_dispatch' || inputs.recover_tag == ''
+        run: pnpm run test:e2e
+
+      - name: Version and publish the plugin packages
+        if: github.event_name != 'workflow_dispatch' || inputs.recover_tag == ''
+        run: pnpm run release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -13,10 +13,13 @@
     "test:e2e": "playwright test",
     "check": "pnpm run build && pnpm run validate && pnpm run test",
     "package": "node scripts/package.mjs",
+    "release": "semantic-release",
+    "release:dry-run": "semantic-release --dry-run --no-ci",
     "doctor": "node skills/setup/scripts/doctor.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "semantic-release": "25.0.9",
     "yaml": "2.8.3"
   }
 }

@@ -6,9 +6,9 @@
   "plugins": [
     {
       "name": "res-sky-shopify",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": "./dist/claude",
-      "description": "Shopify app development workflows for coding agents, from prerequisites and design through implementation, testing, and review."
+      "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch."
     }
   ]
 }

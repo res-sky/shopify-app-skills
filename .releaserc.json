@@ -1,0 +1,33 @@
+{
+  "repositoryUrl": "https://github.com/res-sky/mix-systems-developer-toolkit.git",
+  "branches": ["main"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    "./scripts/semantic-release-prepare.mjs",
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          {
+            "path": "artifacts/release-claude.zip",
+            "name": "res-sky-shopify-claude-${nextRelease.version}.zip",
+            "label": "Claude plugin package"
+          },
+          {
+            "path": "artifacts/release-openai.zip",
+            "name": "res-sky-shopify-openai-${nextRelease.version}.zip",
+            "label": "Codex plugin package"
+          },
+          {
+            "path": "artifacts/checksums.json",
+            "label": "SHA-256 checksums"
+          }
+        ],
+        "successCommentCondition": false,
+        "failCommentCondition": false
+      }
+    ]
+  ]
+}

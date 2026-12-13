@@ -1,6 +1,6 @@
 ---
 name: api-client
-description: "Implement or change Shopify API adapters, including explicit Storefront/Ajax provider choice and safe per-operation fallback, authentication, and normalization."
+description: "Implement Shopify storefront API adapters, including Liquid, Storefront GraphQL and Ajax provider selection, safe fallback, authentication and normalisation."
 ---
 
 # API Client
@@ -8,6 +8,8 @@ description: "Implement or change Shopify API adapters, including explicit Store
 Read [shared workflow](../../references/workflow.md), [API routing](../../references/apis.md), and the [Toolkit contract](../../references/toolkit.md).
 
 Identify the host surface, operation, required fields/semantics, configured API version, identity/authentication, and existing adapter. Select a primary provider and permitted fallback per operation; honor explicit supported choices.
+
+For authenticated Admin GraphQL operations and syncs, use `admin-graphql` and keep those credentials at the server boundary.
 
 Verify current fields/targets through official resources and use matching validators for generated platform code. Keep operation definition, transport/authentication, and normalization coherent; return domain-shaped results.
 

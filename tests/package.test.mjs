@@ -1,24 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from '../scripts/build.mjs';
-import { ROOT, json } from '../scripts/lib.mjs';
+import { ROOT, json, skillsIn } from '../scripts/lib.mjs';
+import { prepare } from '../scripts/semantic-release-prepare.mjs';
 import { validateBuild, validatePackage } from '../scripts/validate.mjs';
 
 test('both hosts ship the same complete skill/resource source', async () => {
   await build();
   const result = await validateBuild();
-  assert.equal(result.openai.skills.length, 17);
-  assert.deepEqual(result.claude.skills, result.openai.skills);
-  assert(result.openai.skills.includes('sdlc'));
-  assert(result.openai.skills.includes('setup'));
+  const sourceSkills = (await skillsIn(ROOT)).map(({ name }) => name);
+  assert.deepEqual(result.openai.skills, sourceSkills);
+  assert.deepEqual(result.claude.skills, sourceSkills);
+  for (const entryPoint of ['setup', 'sdlc', 'app-foundation', 'admin-graphql', 'app-editions', 'app-billing', 'app-launch', 'function-change', 'theme-app-extension']) {
+    assert(result.openai.skills.includes(entryPoint), `${entryPoint} is missing from the release`);
+  }
 });
 
 test('OpenAI listing targets all supported countries', async () => {
   const manifest = await json(path.join(ROOT, 'plugin.json'));
   assert.deepEqual(manifest.extensions['com.openai'].publication.countries, []);
+});
+
+test('release preparation stages the configured GitHub assets with matching checksums', async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'rss-release-assets-test-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  for (const resource of ['skills', 'references', 'assets', 'docs', 'LICENSE', 'NOTICE.md', 'package.json', 'plugin.json']) {
+    await cp(path.join(ROOT, resource), path.join(directory, resource), { recursive: true });
+  }
+
+  const version = '1.2.3';
+  await prepare({}, { cwd: directory, nextRelease: { version, notes: 'Package test release.' }, logger: { log() {} } });
+  const config = await json(path.join(ROOT, '.releaserc.json'));
+  const [, { assets }] = config.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github');
+  const inventory = await json(path.join(directory, 'artifacts/checksums.json'));
+  assert.equal(inventory.length, 2);
+  assert(assets.some(({ path: assetPath }) => assetPath === 'artifacts/checksums.json'));
+  for (const { filename, sha256 } of inventory) {
+    const asset = assets.find(({ name }) => name?.replace('${nextRelease.version}', version) === filename);
+    assert(asset, `${filename} is missing from the release configuration`);
+    const bytes = await readFile(path.join(directory, asset.path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256);
+  }
 });
 
 async function copiedPackage(t) {

@@ -8,7 +8,10 @@ evidence.
 Core axes: acceptance/specification, repository standards, tests/evidence.
 Conditional axes: architecture, admin/Polaris/App Bridge, storefront lifecycle,
 API/context/fallback, persistence, jobs, caching, Function parity, security,
-i18n, deployment and combined integration.
+i18n, deployment and combined integration. For changes to plans or cohorts,
+trace billing authority and entitlement enforcement through API, UI, jobs and
+app extensions, including old plans and partial rollout. Route App Store
+submission checklists to [app launch](app-launch.md).
 
 Check actual trust boundaries: server authentication and tenant/resource
 authorization, public/private data, unsafe serialization/HTML, secret/PII

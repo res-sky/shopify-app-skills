@@ -1,6 +1,6 @@
 ---
 name: app-review
-description: "Review a Shopify app change for acceptance, repository standards, tests, cross-surface contracts, authorization/shop isolation, and operational correctness."
+description: "Review code changes in a Shopify app for acceptance, tests, cross-surface contracts, shop isolation and operational correctness. Use app-launch for Shopify App Store readiness."
 ---
 
 # App Review
