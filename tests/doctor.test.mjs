@@ -42,4 +42,25 @@ test('project script names are discovered without executing or printing their co
 test('unsupported task surface is rejected rather than silently applying another prerequisite list', async (t) => {
   const directory = await fixture(t);
   await assert.rejects(inspectProject(directory, 'unsupported', available), /Unknown surface/);
+  await assert.rejects(inspectProject(directory, 'constructor', available), /Unknown surface/);
+});
+
+test('a missing project is rejected before any command runs', async (t) => {
+  const directory = await fixture(t);
+  await assert.rejects(inspectProject(path.join(directory, 'missing'), 'app', () => {
+    assert.fail('No project commands should run');
+  }), /Project directory does not exist/);
+});
+
+test('app and Function probes use the selected project and do not assert engine compatibility', async (t) => {
+  const directory = await fixture(t);
+  await writeFile(path.join(directory, 'package.json'), JSON.stringify({ engines: { node: '>=999' } }));
+  const result = await inspectProject(directory, 'function-js', (command, project) => {
+    assert.equal(project, directory);
+    return available(command);
+  });
+  assert.deepEqual(result.commands.map(({ command }) => command), ['node', 'git', 'shopify']);
+  assert.equal(result.projectToolchain.packageManifest, 'read');
+  assert.equal(result.projectToolchain.versionCompatibility, 'not-checked');
+  assert.equal(result.toolkit.state, 'unknown');
 });

@@ -5,14 +5,17 @@
       "interface": {
         "displayName": "Mix Systems Developer Toolkit",
         "shortDescription": "Shopify app development skills",
+        "longDescription": "Build and maintain Shopify apps from the first authenticated feature through launch. Work with React Router, Remix, or your existing Shopify integration. Use focused workflows for Admin GraphQL, Polaris and App Bridge, app editions and feature entitlements, Shopify App Pricing and Billing API integrations, storefront widgets and theme extensions, webhooks, and Shopify Functions including discounts and checkout validation. Verify changes with repository, browser and development-store checks. The toolkit contains coding-agent instructions and a local command probe. Shopify documentation, schemas and platform validation come from the separate official Shopify AI Toolkit and applicable project tooling. Project changes, commands and external lookups use your host agent's permissions.",
         "developerName": "Mix Systems",
-        "longDescription": "Build and maintain Shopify apps with a coordinated set of coding-agent workflows. Start with prerequisite checks and an end-to-end delivery path, then use focused skills for embedded admin interfaces with Polaris web components and App Bridge, storefront widgets and theme app extensions, API selection and safe fallback, data models and contracts, cache boundaries, webhooks and background jobs, Shopify Functions, and unit, integration, and browser testing. The toolkit supplies instructions and a local setup probe; it does not include Shopify AI Toolkit, connect to a store, host a service, or replace project policy and platform validation. Full Shopify-specific operation requires the separate official Shopify AI Toolkit. Project changes, commands, and external lookups occur only through the host agent and permissions you choose.",
         "category": "Developer Tools",
-        "capabilities": ["Inspect and edit project files", "Plan and verify Shopify features"],
+        "capabilities": [
+          "Inspect and edit project files",
+          "Plan and verify Shopify features"
+        ],
         "defaultPrompt": [
-          "Plan a Shopify app feature into scoped, testable implementation slices.",
-          "Check Shopify Toolkit and project prerequisites before development.",
-          "Build a theme-aware storefront widget with explicit API and cache boundaries."
+          "Set up a Shopify app and verify the first authenticated Admin GraphQL operation.",
+          "Plan a new Shopify app edition and price while preserving existing subscribers' terms.",
+          "Build and verify a Shopify theme extension or Discount Function."
         ],
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/logo.png"
@@ -23,11 +26,13 @@
           "Our saved widget title stays stale on the storefront. Diagnose and repair it with regression evidence.",
           "Choose between Ajax and Storefront API for this operation and explain what happens after a dispatched write times out.",
           "Add product selection to this embedded app using current App Bridge and Polaris capabilities, preserving cancellation and saved state.",
+          "Plan a new edition and Shopify App Pricing plan while keeping existing Billing API subscribers on their agreed terms.",
           "The Shopify Toolkit is unavailable and installation is prohibited. Identify what work can proceed and what requires a verified contract."
         ]
       },
       "publication": {
-        "release_notes": "Version 0.1.3 adds standalone Shopify feature planning and clearer vertical-slice testing guidance to the 18-workflow toolkit. Includes the separate Toolkit prerequisite and explicit capability and evidence boundaries. No hosted service or MCP server is included."
+        "release_notes": "Adds app setup, Admin GraphQL, app editions, billing and launch workflows, with broader Shopify Function and theme extension guidance.",
+        "countries": []
       }
     }
   }

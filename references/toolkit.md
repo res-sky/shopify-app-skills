@@ -24,7 +24,7 @@ to latest merely because the docs tool defaults to it.
 | Missing/incompatible | Offer official manual setup or authorized assisted installation/update for the selected host/scope. |
 | Disabled/unloaded | Explain enable/reload, preserve resume state, and verify afterward. |
 | Transient failure | Bounded relevant retry/diagnosis, then explain the missing capability. |
-| Limited mode explicitly selected | Use trustworthy official docs, matching local schemas and checks; report each unavailable platform check. |
+| Equivalent evidence available | Continue with official docs, matching local schemas and checks that establish the needed contract. Report any unavailable checks and what still needs verification. |
 | Required contract cannot be established | Stop that dependent step and name what is needed; continue independent work. |
 
 Default official installation instructions are linked below. At authoring time
@@ -43,9 +43,10 @@ unrelated tasks or repeatedly reinstall to refresh metadata.
 
 ## Limited mode
 
-Explain the failed/missing dependency and obtain the user's explicit choice
-unless that mode was already authorized. Repository analysis, controlled fixture
-tests, and changes adequately checked locally may proceed. Label their boundary.
+Continue authorised repository analysis, controlled fixture tests, and changes
+with equivalent verified evidence when Toolkit capability is unavailable.
+Explain any remaining gap. Ask only when a material choice is needed, such as
+authorising installation or accepting a change to the requested evidence.
 Do not invent current fields/limits, equate a docs search to schema validation,
 or certify live integration from a mock. Matching local codegen may establish
 syntax/types but not live permissions, publication, or current store state.

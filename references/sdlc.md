@@ -19,14 +19,16 @@ ownership, statuses, validation evidence, blockers, and next action. The
 evidence separate from settled decisions. Create artifacts only as needed.
 
 Choose packaged skills by responsibility:
+- app-foundation: initial scaffold, installation, scopes and sessions;
+- app-editions/app-billing: feature access, commercial terms and migration;
 - backend-feature/data-model: operations and persistence;
-- api-client/webhook-job: remote and background delivery;
+- admin-graphql/api-client/webhook-job: admin API, storefront API and background delivery;
 - data-contract/cache-strategy: producers, consumers, freshness;
 - admin-ui: Polaris and App Bridge;
 - storefront-widget/runtime/theme-app-extension/flow: shopper surfaces;
 - function-change: target-specific Functions;
 - testing/e2e: verification;
-- app-review: integrated findings.
+- app-review/app-launch: code-change review, deployment and distribution readiness.
 
 Only invoke components actually available in the package/environment. A tool
 or workflow name is not proof it ran. Delegate only when host policy and

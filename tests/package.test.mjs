@@ -4,16 +4,18 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from '../scripts/build.mjs';
-import { ROOT, json } from '../scripts/lib.mjs';
+import { ROOT, json, skillsIn } from '../scripts/lib.mjs';
 import { validateBuild, validatePackage } from '../scripts/validate.mjs';
 
 test('both hosts ship the same complete skill/resource source', async () => {
   await build();
   const result = await validateBuild();
-  assert.equal(result.openai.skills.length, 17);
-  assert.deepEqual(result.claude.skills, result.openai.skills);
-  assert(result.openai.skills.includes('sdlc'));
-  assert(result.openai.skills.includes('setup'));
+  const sourceSkills = (await skillsIn(ROOT)).map(({ name }) => name);
+  assert.deepEqual(result.openai.skills, sourceSkills);
+  assert.deepEqual(result.claude.skills, sourceSkills);
+  for (const entryPoint of ['setup', 'sdlc', 'app-foundation', 'admin-graphql', 'app-editions', 'app-billing', 'app-launch', 'function-change', 'theme-app-extension']) {
+    assert(result.openai.skills.includes(entryPoint), `${entryPoint} is missing from the release`);
+  }
 });
 
 test('OpenAI listing targets all supported countries', async () => {
