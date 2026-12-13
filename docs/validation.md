@@ -1,5 +1,16 @@
 # Private pilot verification history
 
+## Review fixes for `a2b9c7b`
+
+Node.js 24.22.2 ran the package checks and regression tests for project-local
+command shadowing, interrupted release uploads, and repeat recovery. A CLI
+smoke test archived a local `v0.2.0` tag on `a2b9c7b`, rebuilt both ZIPs using
+the installed test dependencies, and sent the assets to a mock GitHub API.
+The retry verified the existing release and made no writes. GitHub credentials,
+fresh registry installation in the recovery runner and remote publication were
+outside this check. Playwright could not bind its local fixture server in the
+sandbox.
+
 ## Expanded workflow authoring checks
 
 Both host packages validated with 23 skills and all 19 Node tests passed. An

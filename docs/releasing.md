@@ -45,3 +45,24 @@ make sure a squash-merge title uses the intended Conventional Commit type.
 Use `pnpm run release:dry-run` with GitHub authentication configured to inspect
 the release decision and generated notes without publishing. `pnpm run package`
 builds the two local archives without creating a GitHub Release.
+
+## Recover a tagged release
+
+If a release run created its Git tag before publishing failed, use **Actions →
+Release → Run workflow** on `main`. Set `recover_tag` to the failed tag, such as
+`v0.2.0`. Keep the existing tag in place. A normal Semantic Release rerun may
+have no work to do because it sees the tag in Git history.
+
+Recovery verifies that the tag matches GitHub and points to a commit on
+`origin/main`. It rebuilds from that commit in a temporary directory using the
+tag's lockfile and release preparation. An existing draft keeps its release
+ID and notes. If no draft exists, recovery opens one and records the tagged
+commit in its notes. It keeps valid assets, replaces incomplete or mismatched
+copies of the expected assets on the draft, and verifies both ZIPs against
+`checksums.json` before publishing. Other draft attachments are left in place.
+
+If recovery stops partway through, dispatch it again with the same tag. A
+complete, published release is verified without changing it. A published release
+that fails verification or multiple releases for the tag require investigation.
+The workflow reports those cases without editing published assets or moving the
+tag. A recovery run shares the `main` release workflow's concurrency group.
