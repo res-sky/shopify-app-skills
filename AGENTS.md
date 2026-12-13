@@ -12,6 +12,15 @@ For repository authoring, put named TypeScript contracts in companion
 constants and configuration in `*.constants.ts`. Keep single-use details near
 their implementation. Packaged skill runtime files follow the build allowlist.
 
+Prefer `const` arrow functions for new or edited functions where runtime
+semantics and framework entry points permit. Give exported TypeScript
+functions a named signature with an explicit return type in the local
+`*.types.ts` file and implement them as
+`export const name: Signature = (...) => {}`. Use a named, destructured
+`*Params` object for complex inputs or three or more parameters. Narrow private
+helpers can take one or two obvious positional primitives. Preserve the
+repository's existing import conventions.
+
 Run `pnpm run check`, `pnpm run test:e2e`, and `pnpm run package` after relevant
 changes. Tests must verify decisions or observable behavior, not exact prose.
 Record actual evidence and distinguish controlled fixtures from live Shopify.
