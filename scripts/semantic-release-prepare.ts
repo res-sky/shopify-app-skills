@@ -1,18 +1,14 @@
 import { copyFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { json } from './lib.ts';
-import type { PluginManifest, VersionedPackage } from './lib.ts';
+import type { PluginManifest, VersionedPackage } from './lib.types.ts';
 import { packageReleases } from './package.ts';
+import { PACKAGE_VERSION_PATTERN } from './release.constants.ts';
+import type { Prepare } from './semantic-release-prepare.types.ts';
 
-const semver = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
-
-export async function prepare(_pluginConfig: unknown, context: {
-  cwd: string;
-  nextRelease?: { version?: string; notes?: string };
-  logger: Pick<Console, 'log'>;
-}) {
+export const prepare: Prepare = async (_pluginConfig, context) => {
   const version = context.nextRelease?.version;
-  if (typeof version !== 'string' || !semver.test(version)) throw new Error(`Invalid semantic-release version: ${version}`);
+  if (typeof version !== 'string' || !PACKAGE_VERSION_PATTERN.test(version)) throw new Error(`Invalid semantic-release version: ${version}`);
   const notes = context.nextRelease?.notes;
   if (typeof notes !== 'string' || !notes.trim()) throw new Error('Semantic Release did not generate release notes.');
 
@@ -34,4 +30,4 @@ export async function prepare(_pluginConfig: unknown, context: {
     await copyFile(path.join(artifacts, filename), path.join(artifacts, `release-${host}.zip`));
   }
   context.logger.log(`Prepared Claude and Codex plugin packages for v${version}: ${inventory.length} archives.`);
-}
+};

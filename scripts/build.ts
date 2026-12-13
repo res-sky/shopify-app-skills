@@ -1,9 +1,19 @@
 import { execFileSync } from 'node:child_process';
-import { copyFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, json, setupHelperDirectory, skillsIn } from './lib.ts';
-import type { PluginManifest, VersionedPackage } from './lib.ts';
+import type { Build } from './build.types.ts';
+import { ROOT } from './lib.constants.ts';
+import { json, skillsIn } from './lib.ts';
+import type { PluginManifest, VersionedPackage } from './lib.types.ts';
+import {
+  PACKAGE_HOSTS,
+  SETUP_HELPER_DIRECTORY,
+  SETUP_HELPER_SCOPE,
+  SETUP_HELPER_SCOPE_FILE,
+  SETUP_HELPER_SCRIPT,
+} from './package.constants.ts';
 
 const title = (value: string) => value.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' ');
 const skillTitles: Record<string, string | undefined> = {
@@ -21,30 +31,39 @@ const writeJson = async (file: string, data: object) => {
   await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
 };
 
-export async function build(root = ROOT) {
+const compileSetupHelper = async (root: string) => {
+  const staging = await mkdtemp(path.join(tmpdir(), 'rss-setup-helper-'));
+  try {
+    const compiler = fileURLToPath(import.meta.resolve('typescript/bin/tsc'));
+    execFileSync(process.execPath, [
+      compiler, '--project', path.resolve(root, 'tsconfig.doctor.json'), '--outDir', staging,
+    ], { stdio: 'inherit' });
+    return await readFile(path.join(staging, SETUP_HELPER_SCRIPT));
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+};
+
+export const build: Build = async (root = ROOT) => {
   const manifest = await json<PluginManifest>(path.join(root, 'plugin.json'));
   const pkg = await json<VersionedPackage>(path.join(root, 'package.json'));
   if (pkg.version !== manifest.version) throw new Error('Package and plugin version differ');
   const skills = await skillsIn(root);
   const destination = path.join(root, 'dist');
   await rm(destination, { recursive: true, force: true });
-  const doctorSource = path.resolve(root, setupHelperDirectory, 'doctor.ts');
-  const doctorOutput = path.resolve(destination, 'claude', setupHelperDirectory);
-  const compiler = fileURLToPath(import.meta.resolve('typescript/bin/tsc'));
-  execFileSync(process.execPath, [
-    compiler, '--project', path.resolve(root, 'tsconfig.doctor.json'), '--outDir', doctorOutput,
-  ], { stdio: 'inherit' });
-  for (const host of ['claude', 'openai']) {
+  const helperSource = path.resolve(root, SETUP_HELPER_DIRECTORY);
+  const compiledHelper = await compileSetupHelper(root);
+  for (const host of PACKAGE_HOSTS) {
     const directory = path.join(destination, host);
     await mkdir(directory, { recursive: true });
     for (const resource of ['skills', 'references', 'assets', 'LICENSE', 'NOTICE.md']) {
       await cp(path.join(root, resource), path.join(directory, resource), {
-        recursive: true, dereference: false, filter: (source) => path.resolve(source) !== doctorSource,
+        recursive: true, dereference: false, filter: (source) => path.resolve(source) !== helperSource,
       });
     }
-    const helperDirectory = path.join(directory, setupHelperDirectory);
-    await writeJson(path.join(helperDirectory, 'package.json'), { type: 'module' });
-    if (host === 'openai') await copyFile(path.join(doctorOutput, 'doctor.js'), path.join(helperDirectory, 'doctor.js'));
+    const helperDirectory = path.join(directory, SETUP_HELPER_DIRECTORY);
+    await writeJson(path.join(helperDirectory, SETUP_HELPER_SCOPE_FILE), SETUP_HELPER_SCOPE);
+    await writeFile(path.join(helperDirectory, SETUP_HELPER_SCRIPT), compiledHelper);
     await cp(path.join(root, 'docs/release-readme.md'), path.join(directory, 'README.md'));
     if (host === 'openai') {
       for (const skill of skills) {
@@ -97,7 +116,7 @@ export async function build(root = ROOT) {
       policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' }, category: 'Developer Tools' }],
   });
   return { version: manifest.version, skills: skills.map((skill) => skill.name), destination };
-}
+};
 
 if (import.meta.main ?? (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))) {
   const result = await build();

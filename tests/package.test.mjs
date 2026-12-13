@@ -6,7 +6,8 @@ import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from '../scripts/build.ts';
-import { ROOT, json, skillsIn } from '../scripts/lib.ts';
+import { ROOT } from '../scripts/lib.constants.ts';
+import { json, skillsIn } from '../scripts/lib.ts';
 import { prepare } from '../scripts/semantic-release-prepare.ts';
 import { validateBuild, validatePackage } from '../scripts/validate.ts';
 
@@ -40,7 +41,7 @@ test('release preparation stages the configured GitHub assets with matching chec
   const extracted = await mkdtemp(path.join(tmpdir(), 'rss-unpacked-helper-test-'));
   t.after(() => rm(extracted, { recursive: true, force: true }));
 
-  const version = '1.2.3';
+  const version = '1.2.3-rc.1';
   await prepare({}, { cwd: directory, nextRelease: { version, notes: 'Package test release.' }, logger: { log() {} } });
   const config = await json(path.join(ROOT, '.releaserc.json'));
   const [, { assets }] = config.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === '@semantic-release/github');

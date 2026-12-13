@@ -4,8 +4,9 @@ import { lstat, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import type { InspectProject, ProbeCommand, ProbeSurface, ProjectPackage, ProjectShopifyCli } from './doctor.types.ts';
 
-const surfaces: Record<string, { commands: string[]; capabilities: string[] }> = {
+const surfaces: Record<string, ProbeSurface> = {
   general: { commands: ['node', 'git'], capabilities: ['documentation'] },
   app: { commands: ['node', 'git', 'shopify'], capabilities: ['documentation', 'app-configuration-validation'] },
   admin: { commands: ['node', 'git'], capabilities: ['documentation', 'admin-surface-validation'] },
@@ -16,12 +17,12 @@ const surfaces: Record<string, { commands: string[]; capabilities: string[] }> =
   'function-rust': { commands: ['node', 'git', 'shopify', 'cargo'], capabilities: ['documentation', 'function-target-validation'] },
 };
 
-function insideProject(project: string, location: string) {
+const insideProject = (project: string, location: string) => {
   const relative = path.relative(project, location);
   return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
-}
+};
 
-function trustedLocation(candidate: string, project: string) {
+const trustedLocation = (candidate: string, project: string) => {
   const workspaceBin = `${path.sep}node_modules${path.sep}.bin${path.sep}`;
   if (!path.isAbsolute(candidate) || insideProject(project, candidate) || `${candidate}${path.sep}`.includes(workspaceBin)) return null;
   try {
@@ -31,9 +32,9 @@ function trustedLocation(candidate: string, project: string) {
   } catch {
     return null;
   }
-}
+};
 
-function trustedExecutable(candidate: string, project: string) {
+const trustedExecutable = (candidate: string, project: string) => {
   const location = trustedLocation(candidate, project);
   if (!location) return null;
   try {
@@ -43,9 +44,9 @@ function trustedExecutable(candidate: string, project: string) {
   } catch {
     return null;
   }
-}
+};
 
-export function probeCommand(command: string, project = process.cwd()) {
+export const probeCommand: ProbeCommand = (command, project = process.cwd()) => {
   const projectRoot = realpathSync(project);
   const node = trustedExecutable(process.execPath, projectRoot);
   const paths = [node && path.dirname(node), ...(process.env.PATH ?? '').split(path.delimiter)]
@@ -72,9 +73,9 @@ export function probeCommand(command: string, project = process.cwd()) {
   return { command, available: !result.error && result.status === 0,
     version: result.status === 0 ? result.stdout.trim().split('\n')[0].slice(0, 160) : null,
     reason: (result.error as NodeJS.ErrnoException | undefined)?.code ?? (result.status === 0 ? null : `exit-${result.status}`) };
-}
+};
 
-async function findProjectShopifyCli(project: string) {
+const findProjectShopifyCli = async (project: string): Promise<ProjectShopifyCli | null> => {
   const names = process.platform === 'win32' ? ['shopify.cmd', 'shopify.exe', 'shopify'] : ['shopify'];
   for (const name of names) {
     const bin = path.join(project, 'node_modules', '.bin', name);
@@ -87,9 +88,9 @@ async function findProjectShopifyCli(project: string) {
     }
   }
   return null;
-}
+};
 
-export async function inspectProject(project: string, surface = 'general', probe = probeCommand) {
+export const inspectProject: InspectProject = async (project, surface = 'general', probe = probeCommand) => {
   if (!Object.hasOwn(surfaces, surface)) throw new Error(`Unknown surface. Choose: ${Object.keys(surfaces).join(', ')}`);
   const directory = path.resolve(project);
   const projectStat = await stat(directory).catch((error: NodeJS.ErrnoException) => {
@@ -98,7 +99,7 @@ export async function inspectProject(project: string, surface = 'general', probe
   });
   if (!projectStat?.isDirectory()) throw new Error(`Project directory does not exist: ${directory}`);
 
-  let pkg: { engines?: unknown; packageManager?: string; scripts?: Record<string, string> } | null = null;
+  let pkg: ProjectPackage | null = null;
   try {
     const metadata = await readFile(path.join(directory, 'package.json'), 'utf8');
     pkg = JSON.parse(metadata);
@@ -125,16 +126,16 @@ export async function inspectProject(project: string, surface = 'general', probe
       reason: 'Current-session tool discovery and a successful relevant capability check are required. Local executables do not establish loaded Toolkit readiness.' },
     actionsPerformed: [],
   };
-}
+};
 
-function isMain() {
+const isMain = () => {
   if (!process.argv[1]) return false;
   try {
     return fileURLToPath(import.meta.url) === realpathSync(process.argv[1]);
   } catch {
     return false;
   }
-}
+};
 
 if (isMain()) {
   const { values } = parseArgs({ options: { project: { type: 'string', default: process.cwd() }, surface: { type: 'string', default: 'general' }, help: { type: 'boolean', short: 'h' } } });
