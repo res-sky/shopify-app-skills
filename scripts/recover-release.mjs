@@ -99,7 +99,7 @@ export async function recoverRelease({ tag, source, request, buildAssets }) {
     }
   }
   await verifyInventory(request, uploaded, version);
-  release = await request('PATCH', endpoint, { data: { body: notes, draft: false, make_latest: 'legacy' } });
+  release = await request('PATCH', endpoint, { data: { draft: false, make_latest: 'legacy' } });
   if (release.draft || release.tag_name !== tag) throw new Error(`GitHub did not publish the release for ${tag}.`);
   return { status: 'published', release };
 }

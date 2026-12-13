@@ -1,5 +1,14 @@
 # Private pilot verification history
 
+## Release candidate preflight on 13 December 2026
+
+Node.js 24.22.2 and pnpm 11.19.0 passed the frozen install and baseline check.
+Both 23-skill packages validated, all 24 Node tests passed, and all four
+Playwright fixture journeys passed on localhost. Both local ZIPs matched the
+generated SHA-256 inventory. A separate macOS install downloaded all locked
+dependencies into an empty store using the recovery install flags. The private
+GitHub release and fresh host loading remain to be verified after merge.
+
 ## Review fixes for `a2b9c7b`
 
 Node.js 24.22.2 ran the package checks and regression tests for project-local
@@ -21,8 +30,8 @@ retry. The GitHub publisher selected and named all three assets correctly, and
 both uploaded payloads matched the recorded checksums when tested against a
 mock GitHub API. The isolated check used a local Git remote.
 
-The current environment rejected the browser fixture's localhost bind. GitHub
-Actions runs the browser suite before publishing. Live app onboarding, billing,
+The environment rejected the browser fixture's localhost bind in that run.
+GitHub Actions runs the browser suite before publishing. Live app onboarding, billing,
 new Function targets and a comparison on a second app are still open. See the
 [evaluation scenarios](../evals/scenarios.md).
 

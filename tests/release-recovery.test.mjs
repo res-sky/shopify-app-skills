@@ -122,7 +122,8 @@ test('release recovery for an existing tag', async (t) => {
 
   await t.test('resumes the same draft after an upload interruption and replaces only the invalid expected copies', async () => {
     const github = fixtureGitHub();
-    github.seedDraft(source.notes);
+    const draftNotes = `\n${source.notes}\n\n`;
+    github.seedDraft(draftNotes);
     const validId = github.addAsset(claude, expected.get(claude));
     const corruptId = github.addAsset(openai, Buffer.from('wrong archive'));
     const extraId = github.addAsset('support.txt', Buffer.from('keep this'));
@@ -134,7 +135,7 @@ test('release recovery for an existing tag', async (t) => {
     const goodOpenAiId = github.assets.get(openai).id;
     const result = await recoverRelease(options);
     assert.equal(result.release.id, 1);
-    assert.equal(result.release.body, source.notes);
+    assert.equal(result.release.body, draftNotes);
     assert.equal(github.assets.get(claude).id, validId);
     assert.notEqual(goodOpenAiId, corruptId);
     assert.equal(github.assets.get(openai).id, goodOpenAiId);
