@@ -15,7 +15,7 @@ The [ChatGPT and Codex listing draft](listing-draft.json) uses **Shopify App Ski
 - Prepared the website's `/shopify-app-engineering` overview and support pages locally; `/shopify-skills` is a redirect alias. The existing Privacy and Terms records now include Toolkit-specific sections. Overview/support are source-owned; the legal records remain CMS-editable and still need the normal Sanity import/review/publication step. These site changes remain unpublished, and the proposed HTTPS URLs are unverified and absent from the package listing fields.
 - The Toolkit support destination uses the site's existing footer support route; there is no new mailbox, form, or response-time promise. The Privacy section states that the package has no data store and that host/provider retention varies by product, plan, and account settings.
 
-`plugin.json` is the canonical source for release identity and OpenAI metadata. `scripts/build.mjs` creates `dist/claude/` as a clean Claude plugin folder/repository root and `dist/openai/` as the portable OpenAI package. The latter is what to upload as a skills-only ZIP for the directory shared by ChatGPT and Codex.
+`plugin.json` is the canonical source for release identity and OpenAI metadata. `scripts/build.ts` creates `dist/claude/` as a clean Claude plugin folder/repository root and `dist/openai/` as the portable OpenAI package. The latter is what to upload as a skills-only ZIP for the directory shared by ChatGPT and Codex.
 
 ## Historical v0.1.2 package evidence
 

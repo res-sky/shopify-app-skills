@@ -24,9 +24,9 @@ files byte-for-byte.
 A fresh native app-server process rescanned skills using `skills/list` without
 invoking a model. It discovered all 17 skills enabled under the native names
 `res-sky-shopify:<skill>`, with no errors for this plugin. The reproducible
-check is `node scripts/check-codex-host.mjs`; it requires the installed Codex CLI
-and permission to use its normal local state database. See
-[the recorded loader result](../evals/results/codex-host.json).
+check is `node scripts/check-codex-host.ts`; it requires the installed Codex CLI
+and permission to use its normal local state database. It writes its receipt to
+the ignored local path `artifacts/evals/codex-host.json`.
 
 The broad marketplace-list command also reported an existing unrelated invalid
 `coinme-frontend` marketplace snapshot. The selected private-marketplace install/list and
@@ -34,9 +34,9 @@ native skill-loader checks passed. No unrelated marketplace was changed.
 
 Native discovery does not hot-load the plugin into an already running chat or
 prove a complete model-driven Shopify feature. Select the plugin and start or
-reload a supported host session when required. Shopify's Toolkit is available
-in the current coding environment: its schema validator was exercised separately
-in the [read-only live probe](../evals/results/shopify-readiness.json).
+reload a supported host session when required. The earlier live probe used
+Shopify's schema validator and confirmed the store was a development store.
+See the [live pilot summary](live-pilot-plan.md).
 
 ## Claude Code
 

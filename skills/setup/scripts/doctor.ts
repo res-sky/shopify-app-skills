@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const surfaces = {
+const surfaces: Record<string, { commands: string[]; capabilities: string[] }> = {
   general: { commands: ['node', 'git'], capabilities: ['documentation'] },
   app: { commands: ['node', 'git', 'shopify'], capabilities: ['documentation', 'app-configuration-validation'] },
   admin: { commands: ['node', 'git'], capabilities: ['documentation', 'admin-surface-validation'] },
@@ -16,12 +16,12 @@ const surfaces = {
   'function-rust': { commands: ['node', 'git', 'shopify', 'cargo'], capabilities: ['documentation', 'function-target-validation'] },
 };
 
-function insideProject(project, location) {
+function insideProject(project: string, location: string) {
   const relative = path.relative(project, location);
   return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
-function trustedLocation(candidate, project) {
+function trustedLocation(candidate: string, project: string) {
   const workspaceBin = `${path.sep}node_modules${path.sep}.bin${path.sep}`;
   if (!path.isAbsolute(candidate) || insideProject(project, candidate) || `${candidate}${path.sep}`.includes(workspaceBin)) return null;
   try {
@@ -33,7 +33,7 @@ function trustedLocation(candidate, project) {
   }
 }
 
-function trustedExecutable(candidate, project) {
+function trustedExecutable(candidate: string, project: string) {
   const location = trustedLocation(candidate, project);
   if (!location) return null;
   try {
@@ -45,18 +45,20 @@ function trustedExecutable(candidate, project) {
   }
 }
 
-export function probeCommand(command, project = process.cwd()) {
+export function probeCommand(command: string, project = process.cwd()) {
   const projectRoot = realpathSync(project);
   const node = trustedExecutable(process.execPath, projectRoot);
   const paths = [node && path.dirname(node), ...(process.env.PATH ?? '').split(path.delimiter)]
-    .filter(Boolean).map((entry) => trustedLocation(entry, projectRoot)).filter(Boolean);
+    .filter((entry): entry is string => entry !== null && entry !== '')
+    .map((entry) => trustedLocation(entry, projectRoot))
+    .filter((entry) => entry !== null);
   // Run native Windows executables directly. Batch shims require a shell.
   const filename = process.platform === 'win32' ? `${command}.exe` : command;
   const executable = command === 'node' ? node : paths
     .map((entry) => trustedExecutable(path.join(entry, filename), projectRoot)).find(Boolean);
   if (!executable) return { command, available: false, version: null, reason: 'trusted-command-not-found' };
 
-  const env = { PATH: paths.join(path.delimiter), SHOPIFY_CLI_NO_ANALYTICS: '1', SHOPIFY_CLI_NO_UPDATE_NOTIFIER: '1' };
+  const env: NodeJS.ProcessEnv = { PATH: paths.join(path.delimiter), SHOPIFY_CLI_NO_ANALYTICS: '1', SHOPIFY_CLI_NO_UPDATE_NOTIFIER: '1' };
   for (const key of ['HOME', 'USERPROFILE', 'SystemRoot', 'WINDIR', 'LANG', 'LC_ALL']) {
     if (process.env[key]) env[key] = process.env[key];
   }
@@ -69,10 +71,10 @@ export function probeCommand(command, project = process.cwd()) {
   });
   return { command, available: !result.error && result.status === 0,
     version: result.status === 0 ? result.stdout.trim().split('\n')[0].slice(0, 160) : null,
-    reason: result.error?.code ?? (result.status === 0 ? null : `exit-${result.status}`) };
+    reason: (result.error as NodeJS.ErrnoException | undefined)?.code ?? (result.status === 0 ? null : `exit-${result.status}`) };
 }
 
-async function findProjectShopifyCli(project) {
+async function findProjectShopifyCli(project: string) {
   const names = process.platform === 'win32' ? ['shopify.cmd', 'shopify.exe', 'shopify'] : ['shopify'];
   for (const name of names) {
     const bin = path.join(project, 'node_modules', '.bin', name);
@@ -80,28 +82,29 @@ async function findProjectShopifyCli(project) {
       const entry = await lstat(bin);
       if (entry.isFile() || entry.isSymbolicLink()) return { path: bin, execution: 'not-run' };
     } catch (error) {
-      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+      const { code } = error as NodeJS.ErrnoException;
+      if (code !== 'ENOENT' && code !== 'ENOTDIR') throw error;
     }
   }
   return null;
 }
 
-export async function inspectProject(project, surface = 'general', probe = probeCommand) {
+export async function inspectProject(project: string, surface = 'general', probe = probeCommand) {
   if (!Object.hasOwn(surfaces, surface)) throw new Error(`Unknown surface. Choose: ${Object.keys(surfaces).join(', ')}`);
   const directory = path.resolve(project);
-  const projectStat = await stat(directory).catch((error) => {
+  const projectStat = await stat(directory).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
     throw error;
   });
   if (!projectStat?.isDirectory()) throw new Error(`Project directory does not exist: ${directory}`);
 
-  let pkg = null;
+  let pkg: { engines?: unknown; packageManager?: string; scripts?: Record<string, string> } | null = null;
   try {
     const metadata = await readFile(path.join(directory, 'package.json'), 'utf8');
     pkg = JSON.parse(metadata);
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error('Project package.json cannot be parsed', { cause: error });
-    if (error.code !== 'ENOENT') throw error;
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
   const shopifyCli = await findProjectShopifyCli(directory);
   const commands = surfaces[surface].commands.map((command) => probe(command, directory));
@@ -124,9 +127,18 @@ export async function inspectProject(project, surface = 'general', probe = probe
   };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return fileURLToPath(import.meta.url) === realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   const { values } = parseArgs({ options: { project: { type: 'string', default: process.cwd() }, surface: { type: 'string', default: 'general' }, help: { type: 'boolean', short: 'h' } } });
-  if (values.help) process.stdout.write(`doctor.mjs --project <directory> --surface ${Object.keys(surfaces).join('|')}\nRead-only command availability probes. Check project version compatibility and chat Toolkit readiness separately.\n`);
+  if (values.help) process.stdout.write(`doctor.js --project <directory> --surface ${Object.keys(surfaces).join('|')}\nRead-only command availability probes. Check project version compatibility and chat Toolkit readiness separately.\n`);
   else {
     const result = await inspectProject(values.project, values.surface);
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

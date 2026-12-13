@@ -91,9 +91,9 @@ fresh package build, all 15 Node tests, native validation and loader checks.
 | Approved development preview | Startup and extension builds succeeded; one pending local development migration applied. Actual theme homepage/product rendering observed. Embedded Admin UI remained blank; picker and full saved-setting integration checks remain open. |
 | Existing Shopify Function suites | 6/6 deterministic custom-discount/shipping-discount tests passed. Live cart/activation outcomes remain unverified. |
 
-The generated archives and their SHA-256 inventory are under `artifacts/`;
-see [checksums.json](../artifacts/checksums.json). Claude contains 59 files;
-OpenAI contains 60 because it includes an additional compatibility manifest.
+Local builds write archives and the SHA-256 inventory under `artifacts/`.
+The October Claude archive contained 59 files.
+The OpenAI archive contained 60, including an additional compatibility manifest.
 
 Node v26.12.1 and installed Google Chrome were used for the recorded browser
 and independent fixture checks. The authoring package requires Node 24+.
@@ -110,9 +110,8 @@ The browser pilot covers simulated picker selection/cancellation, draft preview,
 save failure/retry, SQLite persistence, immediate storefront projection updates,
 shop separation, open Shadow DOM styling/events, and widget reconnection.
 The resource picker is simulated; shop query parameters are fixture identities.
-See [independent evaluation](forward-test.md) and its retained sanitized logs.
-The final browser report summary is retained in
-[final-browser.json](../evals/results/final-browser.json).
+The browser run passed all four journeys without retries. See the
+[independent evaluation summary](forward-test.md).
 
 ## Remaining obligations
 
@@ -131,9 +130,8 @@ The final browser report summary is retained in
 - Finalize publisher identity, ownership/licensing, listing materials, supported
   claims, and platform submission/review before a public release.
 
-The private plugin is installed at user scope in both local hosts. See
-[installation evidence](installation.md) and the
-[live read receipt](../evals/results/shopify-readiness.json). The separately
-approved development preview/startup effects are recorded in the live pilot.
+The October pilot installed the private plugin at user scope in both hosts.
+See the [installation evidence](installation.md) and the
+[development preview summary](live-pilot-plan.md).
 No production deployment, account-hosted plugin upload or public submission
 was performed.

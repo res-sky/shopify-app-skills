@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ROOT, json } from '../scripts/lib.mjs';
-import { recoverRelease } from '../scripts/recover-release.mjs';
-import { prepare } from '../scripts/semantic-release-prepare.mjs';
+import { ROOT, json } from '../scripts/lib.ts';
+import { recoverRelease } from '../scripts/recover-release.ts';
+import { prepare } from '../scripts/semantic-release-prepare.ts';
 
 const tag = 'v0.3.0';
 const version = tag.slice(1);
@@ -84,9 +84,10 @@ function fixtureGitHub(expectedTag = tag) {
 test('release recovery for an existing tag', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'rss-release-recovery-test-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  for (const resource of ['skills', 'references', 'assets', 'docs', 'LICENSE', 'NOTICE.md', 'package.json', 'plugin.json']) {
+  for (const resource of ['skills', 'references', 'assets', 'docs', 'LICENSE', 'NOTICE.md', 'package.json', 'plugin.json', 'tsconfig.json', 'tsconfig.doctor.json']) {
     await cp(path.join(ROOT, resource), path.join(directory, resource), { recursive: true });
   }
+  await symlink(path.join(ROOT, 'node_modules'), path.join(directory, 'node_modules'), 'junction');
   await prepare({}, { cwd: directory, nextRelease: { version, notes: source.notes }, logger: { log() {} } });
   const expected = new Map();
   for (const name of names) {

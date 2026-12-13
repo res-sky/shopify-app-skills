@@ -2,40 +2,35 @@
 
 ## Observed readiness
 
-Before the approved startup on 2026-10-25, the connected Shopify query tool confirmed a development store.
-The user's existing Chrome session opened its Admin and the installed
-`re-lift-dev-smakss-02` app without a login prompt. The embedded app frame points
-to `https://localhost:3458/` and remained blank. A direct request, repeated
-outside the sandbox, failed to connect to port 3458. No certificate warning was
-bypassed, and no merchant setting was changed.
+Before the approved startup on 2026-10-25, a schema-validated read confirmed the
+target was a development store. The existing Chrome session opened its Admin
+and installed development app. The embedded frame remained blank, and direct
+requests to the configured localhost endpoint couldn’t connect.
 
-The selected app exists in the sibling Re-Lift repository under
-`shopify.app.re-lift-dev-smakss-02.toml`. Existing dependencies are present.
-`pnpm run verify:shopify-functions` passed: `wasm32-unknown-unknown` and
-`wasm32-wasip1` are installed.
+The selected app used an existing development configuration in Re-Lift.
+`pnpm run verify:shopify-functions` confirmed that `wasm32-unknown-unknown`
+and `wasm32-wasip1` were installed.
 
 ## Approved startup (completed)
 
-The user confirmed the development database and this exact command. It was
-executed from Re-Lift:
+The user approved the development database and startup command. The command
+ran from Re-Lift with the approved values represented here by placeholders.
 
 ```sh
-rtk proxy env SHOPIFY_CLI_AGENT_INFO='n:codex|v:none|p:openai|m:none' SHOPIFY_CLI_AGENT_IDS='s:01a16ec7-dc9a-7080-8292-64c58c72e895' shopify app dev --config re-lift-dev-smakss-02 --store re-lift-dev-02.myshopify.com --use-localhost --localhost-port 3458 --no-input --no-update
+rtk proxy shopify app dev --config "<app-config>" --store "<development-store>" --use-localhost --localhost-port "<port>" --no-input --no-update
 ```
 
 The command transmitted the selected app/store identity,
 configuration and built extension bundles to Shopify for a development preview,
 and started the local app/watch processes. `--no-input` prevents interactive
 authentication, `--no-update` retains the configured app URL, and localhost mode
-does not expose an automatic public tunnel. Current host/model version fields
-are unknown, so attribution uses `none` rather than inventing them.
+keeps the preview local.
 
 The existing `shopify.web.toml` runs `pnpm exec prisma generate` before startup
 and `pnpm exec prisma migrate deploy` before the Remix dev server. Therefore
 the user confirmed the existing environment as the development database. CLI
-output identified local PostgreSQL and successfully applied one pending
-migration, `20261023000000_independent_bxgy`. No setup, seed or reset was run.
-Credentials and signed diagnostic links are excluded from retained evidence.
+output identified local PostgreSQL and confirmed that one pending development
+migration was applied.
 
 The Shopify CLI workflow explicitly requires confirmation after showing the
 exact command, target, transmitted material and side effects. The database
@@ -60,13 +55,9 @@ be a tooling artifact and is not established as a production app defect. No app
 authentication/security checks were disabled and no application code was changed.
 The product repository remains clean.
 
-`pnpm run test:functions:deterministic` passed all 6 tests across the existing
-custom-discount and shipping-discount suites. These are local Function tests,
-not proof of a live cart result or merchant activation. The preview is left
-running for continuation. Sanitized results are in
-[live-pilot.json](../evals/results/live-pilot.json); screenshots record the
-[blank embedded frame](../evals/results/dev-preview.jpg) and
-[rendered theme product page](../evals/results/theme-preview.jpg).
+`pnpm run test:functions:deterministic` passed all six local tests across the
+existing custom-discount and shipping-discount suites. Live cart results and
+merchant activation remain unverified.
 
 The live run informed private v0.1.1: E2E guidance now checks actual startup
 side effects and targets, redacts diagnostic secrets, requires application

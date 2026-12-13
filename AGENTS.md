@@ -4,7 +4,7 @@ Maintain provider-neutral workflows under `skills/` and shared contracts under
 `references/`. Resolve skill resource paths relative to the skill file, not the
 consuming repository. Keep all released resources inside the plugin.
 
-`plugin.json` owns identity/version. `scripts/build.mjs` generates host layouts
+`plugin.json` owns identity/version. `scripts/build.ts` generates host layouts
 and UI metadata; edit their source instead of generated `dist/` files.
 
 Run `pnpm run check`, `pnpm run test:e2e`, and `pnpm run package` after relevant

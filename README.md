@@ -36,6 +36,8 @@ pnpm run package
 
 To update the development runtime, edit `.nvmrc`. For a pnpm upgrade, update `packageManager` and run `pnpm install` to keep the lockfile aligned. Release archives contain the skills, shared references, manifests, artwork, README, notice and MIT licence.
 
+Node runs the authoring `.ts` scripts directly. `pnpm run typecheck` checks them with TypeScript, and `pnpm run check` runs that check before building and testing. Both release archives ship the setup probe compiled to `skills/setup/scripts/doctor.js` with its own ESM package scope.
+
 The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same skills and stable technical identifier, `shopify-app-skills`.
 
 See [validation evidence](docs/validation.md), [evaluation scenarios](docs/forward-test.md), [private semantic releases](docs/releasing.md), and [release preparation](publication/README.md) for current checks and the remaining account and publication steps.
