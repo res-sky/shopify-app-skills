@@ -1,0 +1,15 @@
+{
+  "name": "mix-systems",
+  "owner": {
+    "name": "Mix Systems"
+  },
+  "description": "Shopify App Engineering Toolkit",
+  "plugins": [
+    {
+      "name": "shopify-app-skills",
+      "version": "0.3.2",
+      "source": "./plugins/claude",
+      "description": "Shopify App Engineering Toolkit"
+    }
+  ]
+}

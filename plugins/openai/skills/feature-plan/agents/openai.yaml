@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Feature Plan"
+  short_description: "Shopify Feature Plan workflow and checks"
+  default_prompt: "Use $feature-plan for the requested Shopify app task."

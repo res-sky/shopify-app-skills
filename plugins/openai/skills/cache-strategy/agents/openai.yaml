@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Cache Strategy"
+  short_description: "Shopify Cache Strategy workflow and checks"
+  default_prompt: "Use $cache-strategy for the requested Shopify app task."

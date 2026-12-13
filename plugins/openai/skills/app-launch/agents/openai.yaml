@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify App Launch"
+  short_description: "Shopify App Launch workflow and checks"
+  default_prompt: "Use $app-launch for the requested Shopify app task."

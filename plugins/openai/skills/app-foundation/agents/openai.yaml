@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify App Foundation"
+  short_description: "Shopify App Foundation workflow and checks"
+  default_prompt: "Use $app-foundation for the requested Shopify app task."

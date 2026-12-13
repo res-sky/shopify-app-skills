@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify App Delivery"
+  short_description: "Shopify App Delivery workflow and checks"
+  default_prompt: "Use $sdlc for the requested Shopify app task."

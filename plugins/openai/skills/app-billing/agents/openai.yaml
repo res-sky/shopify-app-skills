@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify App Billing"
+  short_description: "Shopify App Billing workflow and checks"
+  default_prompt: "Use $app-billing for the requested Shopify app task."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Theme App Extension"
+  short_description: "Shopify Theme App Extension workflow and checks"
+  default_prompt: "Use $theme-app-extension for the requested Shopify app task."

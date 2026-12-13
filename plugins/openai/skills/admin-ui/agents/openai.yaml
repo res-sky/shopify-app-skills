@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Embedded Admin UI"
+  short_description: "Shopify Embedded Admin UI workflow and checks"
+  default_prompt: "Use $admin-ui for the requested Shopify app task."

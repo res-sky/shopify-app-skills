@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Data Contract"
+  short_description: "Shopify Data Contract workflow and checks"
+  default_prompt: "Use $data-contract for the requested Shopify app task."

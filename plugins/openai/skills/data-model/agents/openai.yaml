@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Data Model"
+  short_description: "Shopify Data Model workflow and checks"
+  default_prompt: "Use $data-model for the requested Shopify app task."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Functions"
+  short_description: "Shopify Functions workflow and checks"
+  default_prompt: "Use $function-change for the requested Shopify app task."

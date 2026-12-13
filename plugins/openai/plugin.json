@@ -1,0 +1,56 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shopify-app-skills",
+  "version": "0.3.2",
+  "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
+  "author": {
+    "name": "Mix Systems"
+  },
+  "license": "MIT",
+  "keywords": [
+    "shopify",
+    "app-development",
+    "testing",
+    "storefront",
+    "polaris",
+    "app-bridge"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/setup/SKILL.md",
+      "interface": {
+        "displayName": "Shopify App Engineering Toolkit",
+        "shortDescription": "Shopify app development skills",
+        "longDescription": "Build and maintain Shopify apps from the first authenticated feature through launch. Work with React Router, Remix, or your existing Shopify integration. Use focused workflows for Admin GraphQL, Polaris and App Bridge, app editions and feature entitlements, Shopify App Pricing and Billing API integrations, storefront widgets and theme extensions, webhooks, and Shopify Functions including discounts and checkout validation. Verify changes with repository, browser and development-store checks. The toolkit contains coding-agent instructions and a local command probe. Shopify documentation, schemas and platform validation come from the separate official Shopify AI Toolkit and applicable project tooling. Project changes, commands and external lookups use your host agent's permissions.",
+        "developerName": "Mix Systems",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Inspect and edit project files",
+          "Plan and verify Shopify features"
+        ],
+        "defaultPrompt": [
+          "Set up a Shopify app and verify the first authenticated Admin GraphQL operation.",
+          "Plan a new Shopify app edition and price while preserving existing subscribers' terms.",
+          "Build and verify a Shopify theme extension or Discount Function."
+        ],
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      },
+      "review": {
+        "prompts": [
+          "Add a merchant setting that updates an existing storefront widget. Trace persistence, cache invalidation, theme delivery, and tests.",
+          "Our saved widget title stays stale on the storefront. Diagnose and repair it with regression evidence.",
+          "Choose between Ajax and Storefront API for this operation and explain what happens after a dispatched write times out.",
+          "Add product selection to this embedded app using current App Bridge and Polaris capabilities, preserving cancellation and saved state.",
+          "Plan a new edition and Shopify App Pricing plan while keeping existing Billing API subscribers on their agreed terms.",
+          "The Shopify Toolkit is unavailable and installation is prohibited. Identify what work can proceed and what requires a verified contract."
+        ]
+      },
+      "publication": {
+        "release_notes": "## [0.3.2](https://github.com/res-sky/shopify-app-skills/compare/v0.3.1...v0.3.2) (2026-12-13)\n\n\n### Merged pull requests\n\n- refactor: extract TypeScript companion contracts and constants ([#5](https://github.com/res-sky/shopify-app-skills/pull/5))\n- Automate toolkit releases and private marketplace delivery ([#6](https://github.com/res-sky/shopify-app-skills/pull/6))",
+        "countries": []
+      }
+    }
+  }
+}
