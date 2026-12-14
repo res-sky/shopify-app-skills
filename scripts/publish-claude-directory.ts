@@ -11,7 +11,7 @@ import {
 } from './claude-directory.constants.ts';
 import { ROOT } from './lib.constants.ts';
 import { filesIn, json } from './lib.ts';
-import type { PublishClaudeDirectory } from './publish-claude-directory.types.ts';
+import type { GitParams, PublishClaudeDirectory } from './publish-claude-directory.types.ts';
 import { RELEASE_BRANCH, TOOLKIT_REPOSITORY_ID } from './release.constants.ts';
 
 const compareArchives = `import hashlib,io,pathlib,sys,tarfile,zipfile
@@ -57,26 +57,26 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
   const manifest = await json<{ name: string; version: string }>(path.join(bundle, CLAUDE_DIRECTORY_MANIFEST));
   assert.equal(manifest.name, CLAUDE_DIRECTORY_PLUGIN);
   assert.equal(manifest.version, version);
-  const git = (args: string[], env?: NodeJS.ProcessEnv, input?: string) =>
+  const git = ({ args, env, input }: GitParams) =>
     execFileSync('git', args, {
       cwd: root,
       env: { ...process.env, ...gitEnv, ...env },
       encoding: 'utf8',
       input,
     }).trim();
-  assert.equal(git(['rev-parse', '--verify', `refs/tags/${tag}^{commit}`]), sourceCommit);
-  const date = git(['show', '-s', '--format=%cI', sourceCommit]);
+  assert.equal(git({ args: ['rev-parse', '--verify', `refs/tags/${tag}^{commit}`] }), sourceCommit);
+  const date = git({ args: ['show', '-s', '--format=%cI', sourceCommit] });
   const scratch = await mkdtemp(path.join(tmpdir(), 'claude-directory-index-'));
   try {
     const index = { GIT_INDEX_FILE: path.join(scratch, 'index') };
     const entries = (await filesIn(bundle)).map((file) => {
-      const blob = git(['hash-object', '-w', '--no-filters', '--', file]);
+      const blob = git({ args: ['hash-object', '-w', '--no-filters', '--', file] });
       return `100644 ${blob}\t${path.relative(bundle, file)}\0`;
     });
-    git(['update-index', '-z', '--index-info'], index, entries.join(''));
-    const tree = git(['write-tree'], index);
-    const commit = git(
-      [
+    git({ args: ['update-index', '-z', '--index-info'], env: index, input: entries.join('') });
+    const tree = git({ args: ['write-tree'], env: index });
+    const commit = git({
+      args: [
         '-c',
         'commit.gpgSign=false',
         'commit-tree',
@@ -84,7 +84,7 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
         '-m',
         `Claude Directory ${tag}\n\nSource: ${sourceCommit}\nArchive SHA-256: ${zipSha256}`,
       ],
-      {
+      env: {
         GIT_AUTHOR_NAME: 'github-actions[bot]',
         GIT_AUTHOR_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com',
         GIT_AUTHOR_DATE: date,
@@ -92,7 +92,7 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
         GIT_COMMITTER_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com',
         GIT_COMMITTER_DATE: date,
       },
-    );
+    });
     const treeArchive = execFileSync('git', ['archive', '--format=tar', commit], {
       cwd: root,
       maxBuffer: 64 * 1024 * 1024,
@@ -101,7 +101,7 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
 
     const remoteRefs = (refs: string[]) =>
       new Map(
-        git(['ls-remote', '--refs', 'origin', ...refs])
+        git({ args: ['ls-remote', '--refs', 'origin', ...refs] })
           .split('\n')
           .filter(Boolean)
           .map((line) => {
@@ -115,9 +115,13 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
     const latest = refs.get(CLAUDE_DIRECTORY_LATEST);
     assert(!existing || existing === commit, `${fixed} already points to a different bundle.`);
     if (latest) {
-      git(['fetch', '--no-tags', 'origin', CLAUDE_DIRECTORY_LATEST]);
-      assert.equal(git(['rev-parse', 'FETCH_HEAD']), latest, 'Claude latest changed during publication. Rerun.');
-      const current = JSON.parse(git(['show', `${latest}:${CLAUDE_DIRECTORY_MANIFEST}`]));
+      git({ args: ['fetch', '--no-tags', 'origin', CLAUDE_DIRECTORY_LATEST] });
+      assert.equal(
+        git({ args: ['rev-parse', 'FETCH_HEAD'] }),
+        latest,
+        'Claude latest changed during publication. Rerun.',
+      );
+      const current = JSON.parse(git({ args: ['show', `${latest}:${CLAUDE_DIRECTORY_MANIFEST}`] }));
       assert(current.name === CLAUDE_DIRECTORY_PLUGIN && STABLE_VERSION.test(current.version));
       const currentRef = versionedRef(current.version);
       assert.equal(remoteRefs([currentRef]).get(currentRef), latest, 'Claude latest must match a versioned tag.');
@@ -130,15 +134,17 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
     }
 
     if (confirmLatest() !== tag) return { status: 'superseded', commit };
-    git([
-      'push',
-      '--atomic',
-      '--no-follow-tags',
-      `--force-with-lease=${CLAUDE_DIRECTORY_LATEST}:${latest ?? ''}`,
-      'origin',
-      `${commit}:${fixed}`,
-      `${commit}:${CLAUDE_DIRECTORY_LATEST}`,
-    ]);
+    git({
+      args: [
+        'push',
+        '--atomic',
+        '--no-follow-tags',
+        `--force-with-lease=${CLAUDE_DIRECTORY_LATEST}:${latest ?? ''}`,
+        'origin',
+        `${commit}:${fixed}`,
+        `${commit}:${CLAUDE_DIRECTORY_LATEST}`,
+      ],
+    });
     return { status: 'published', commit };
   } finally {
     await rm(scratch, { recursive: true, force: true });
