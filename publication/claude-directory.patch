@@ -1,0 +1,122 @@
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# Shopify App Engineering Toolkit
++# Mix Systems App Engineering Toolkit
+
+ Shopify app development workflows for coding agents, from a first authenticated feature through implementation, testing and launch. The toolkit follows the project's existing stack, including React Router, Remix and other supported Shopify integrations.
+
+@@ -8,7 +8,7 @@
+
+ Use **admin-graphql** for Admin API work, **app-editions** for feature access and cohorts, and **app-billing** for Shopify App Pricing or existing Billing API plans. Domain skills cover admin interfaces, storefronts, theme extensions, data, webhooks, and Shopify Functions for discounts, cart validation, cart transforms and other supported targets.
+
+-Full Shopify-specific operation requires a working, separately installed [Shopify AI Toolkit](https://shopify.dev/docs/apps/build/ai-toolkit). The setup skill checks whether the current session can use the required capabilities and offers manual or authorized assisted recovery. Limited mode identifies which work is still possible and which decisions need a verified Shopify contract.
++Full Shopify-specific operation requires a working, separately installed [Shopify AI Toolkit](https://shopify.dev/docs/api/ai-toolkit). The setup skill checks whether the current session can use the required capabilities and offers manual or authorized assisted recovery. Limited mode identifies which work is still possible and which decisions need a verified Shopify contract.
+
+ ## Example tasks
+
+@@ -21,7 +21,7 @@
+
+ ## What runs and what data is used
+
+-This plugin contains instruction and reference files plus a local setup probe. It does not bundle Shopify AI Toolkit, provide a hosted service or MCP server, collect telemetry, or store credentials. When you invoke setup, the probe reads the selected project's `package.json` and checks versions of trusted host commands. It reports a project-local Shopify CLI without running it. It does not install tools or edit project files, and it does not send results to Mix Systems. Other workflows may inspect or modify a repository, run commands, or use connected Shopify tools through your host agent according to the permissions you grant. The host and connected providers apply their own data handling and access policies.
++This Claude Directory bundle contains skills and reference material. Setup uses read-only project inspection, user-confirmed command versions and an authorized capability check in the current host session. The bundle includes no executable helper, hosted collection service or MCP server. Other workflows can inspect a repository, make requested changes, or use connected Shopify tools within the permissions granted to the host. The host and connected services apply their own data handling policies.
+
+ The toolkit is independent of Shopify and is not sponsored or endorsed by Shopify, OpenAI, or Anthropic. Its references point to canonical platform documentation; check the target project's supported versions and verify changes in its own environment.
+
+--- a/references/app-launch.md
++++ b/references/app-launch.md
+@@ -28,8 +28,9 @@
+ rules. Confirm authorised dev-store billing, scope and activation behaviour.
+
+ Use CI to run repository checks and prevent a mismatched app/configuration.
+-Secure deploy credentials and restrict release events to intended branches and
+-environments. Record source SHA, host build, Shopify version, effective API
++Keep deployment authentication in the project’s approved provider workflow.
++Confirm the assigned identity and scope without retrieving or sharing secret
++values. Restrict release events to the intended branches and environments. Record source SHA, host build, Shopify version, effective API
+ versions, migrations, tests, and observed app/store state. Include minimum
+ operational evidence for launch risks such as authentication failures, queue
+ backlogs and sync errors. Repository release, Shopify deployment and App Store
+--- a/references/toolkit.md
++++ b/references/toolkit.md
+@@ -9,8 +9,7 @@
+ Distinguish package listed, enabled, tools loaded, and successful capability use.
+ Inspect current host/tool metadata and make a harmless focused documentation
+ lookup where practical. Require the relevant GraphQL, component, theme, or
+-target validator when generating that code. A shell doctor report cannot
+-establish that a chat has working tools.
++target validator when generating that code. Reported command versions alone cannot establish that the chat has working tools.
+
+ Use the project's configured API/target/component version. If uncertain,
+ inspect configuration and runtime/codegen before selecting one. Do not switch
+@@ -27,15 +26,7 @@
+ | Equivalent evidence available | Continue with official docs, matching local schemas and checks that establish the needed contract. Report any unavailable checks and what still needs verification. |
+ | Required contract cannot be established | Stop that dependent step and name what is needed; continue independent work. |
+
+-Default official installation instructions are linked below. At authoring time
+-Shopify documents:
+-- Claude Code: claude plugin install shopify-ai-toolkit@claude-plugins-official
+-- Codex: codex plugin add shopify@openai-curated
+-
+-Check current instructions before executing. Never silently install/configure
+-another provider after a failure. Reuse authorization already given for the
+-same target/scope. Installation does not authorize store mutations or logins
+-using credentials found in files.
++Follow the linked official Shopify AI Toolkit documentation for the current host. If installation is needed, give the user the official steps for their host and scope. Verify the capability after installation. Authorization to install the Toolkit covers that action alone. Use the official provider's authentication interface if the task separately requires sign-in.
+
+ If the host requires a fresh session, record what completed, what remains,
+ the selected repository, and the pending capability probe. Do not restart
+@@ -51,8 +42,7 @@
+ or certify live integration from a mock. Matching local codegen may establish
+ syntax/types but not live permissions, publication, or current store state.
+
+-The local doctor is read-only and reports unknown where no evidence exists.
+-It never installs, authenticates, changes config, or certifies loaded tools.
++Record which local facts were confirmed and which remain unknown. Distinguish reported local versions from verified platform capabilities.
+
+-Source: [Shopify AI Toolkit](https://shopify.dev/docs/apps/build/ai-toolkit).
++Source: [Shopify AI Toolkit](https://shopify.dev/docs/api/ai-toolkit).
+ App Bridge is an app runtime integration, separate from this coding prerequisite.
+--- a/skills/app-launch/SKILL.md
++++ b/skills/app-launch/SKILL.md
+@@ -9,6 +9,6 @@
+
+ Identify the distribution route, app records, environments, versions, extension inventory, required host and Shopify deploy steps, and acceptance scope. Check platform requirements for the chosen app, distribution and data access. Review mandatory privacy callbacks and any protected customer data approval for public distribution.
+
+-Plan compatible sequencing across migrations, hosted code and Shopify app versions. Use the project's CI, explicit target configuration, environment-specific credentials and active-identity checks. Define smoke evidence and rollback per component before deploying an authorised target.
++Plan compatible sequencing across migrations, hosted code and Shopify app versions. Use the project's CI and explicit target configuration. Confirm the active identity, approved provider authentication and intended environment without collecting secret values. Define smoke evidence and rollback per component before deploying an authorised target.
+
+ Distinguish CI/build, development-store acceptance, deployment and Shopify review status. Use `app-review` for a code-change review. Report any outstanding acceptance, approval or distribution action against the actual release target.
+--- a/skills/setup/SKILL.md
++++ b/skills/setup/SKILL.md
+@@ -7,13 +7,13 @@
+
+ Read [Toolkit readiness](../../references/toolkit.md). Resolve resources from this file's directory.
+
+-Inspect the intended task and host before selecting prerequisites. Use the bundled read-only local probe when useful:
++Inspect the intended task and host before selecting prerequisites. Use read-only project inspection to identify the toolchain and declared versions. For Node projects, inspect `package.json` for engines, package manager and script names. For a fresh or non-Node project, use its project manifests and documented toolchain.
+
+-    node <this-skill-directory>/scripts/doctor.js --project <repository> --surface storefront
++Ask the user to confirm the versions of required commands from their normal terminal when trusted project evidence does not establish them. Node, Git, Shopify CLI and Cargo each provide a standard version command. Check the tools relevant to the task. On Windows, account for package-manager shims when evaluating the results. Record the versions and compare them with the project requirements.
+
+-The probe checks trusted host commands outside the project and reports declared project versions. A project-local Shopify CLI appears as detected without running it. Inspect project tooling before using it for an authorised task. Check version compatibility separately, then perform the applicable harmless capability check in this session. Use the no-manifest result for legitimate non-Node or fresh projects and inspect their actual toolchains.
++Check whether the separately installed Shopify AI Toolkit is available in the current host session. When authorized, verify the relevant capability with a harmless check. Record the evidence needed to distinguish installation, discovery and successful use.
+
+-On Windows, the probe checks native `.exe` commands. If Shopify CLI is installed through an npm `.cmd` shim, verify that installation separately before recommending a reinstall.
++Keep setup evidence to versions, capabilities and status. Leave authentication with the host or official provider and keep secret values and credential stores out of setup inspection and reports.
+
+ If ready, continue without a setup question. Otherwise distinguish missing installation, disabled/unloaded integration, unsupported capability, and transient failure. Offer manual or authorized assisted official setup. Preserve the exact install scope and existing authorization.
+
+--- a/NOTICE.md
++++ b/NOTICE.md
+@@ -1,7 +1,7 @@
+ # Provenance
+
+-The workflows and reference material were authored for the Shopify App Engineering Toolkit. Shopify's documentation and official Shopify AI Toolkit remain the sources of Shopify platform contracts. The package does not vendor the Shopify AI Toolkit, Shopify SDKs, third-party plugins, credentials, or private project policy files.
++The workflows and reference material were authored by Mix Systems for Shopify app development. Shopify's documentation and official Shopify AI Toolkit remain the sources of Shopify platform contracts. The package does not vendor the Shopify AI Toolkit, Shopify SDKs, third-party plugins, credentials, or private project policy files.
+
+-The setup skill can run its bundled read-only probe when invoked. That probe reads the selected project's `package.json` and runs local command version checks with Shopify CLI analytics and update notifications disabled. It makes no direct network request and sends no result to Mix Systems. The remaining skills provide instructions; any repository edits, command execution, browsing, or connected Shopify access happen through the user's host agent and its permissions.
++The Claude Directory setup skill uses read-only project inspection and user-confirmed command versions. The bundle has no packaged executable or network service. Repository operations and use of connected Shopify capabilities happen through the user's host agent and its permissions.
+
+ Shopify, OpenAI, and Anthropic names and marks belong to their respective owners. This independent developer toolkit does not claim affiliation with or endorsement by them. The MIT License applies only to materials in this package owned by RES SKY LTD; third-party tools, APIs, documentation, and marks remain subject to their owners' terms.

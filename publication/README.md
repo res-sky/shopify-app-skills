@@ -2,7 +2,7 @@
 
 This folder tracks package preparation. It is not itself part of either plugin archive. The stable technical plugin ID is `shopify-app-skills`; the user-facing product name is **Shopify App Engineering Toolkit**, and the commercial publisher label is **Mix Systems**.
 
-The [ChatGPT and Codex listing draft](listing-draft.json) uses **Shopify App Skills Toolkit** for the public title. The full product name is used in the packages and the Claude listing. OpenAI allows up to 80 characters in package validation and 30 in the final directory listing. [OpenAI submission limits](https://developers.openai.com/plugins/deploy/submission-errors)
+The [ChatGPT and Codex listing draft](listing-draft.json) uses **Shopify App Skills Toolkit** for the public title. The Git marketplace packages use the full product name. The Claude Directory build uses **Mix Systems App Engineering Toolkit**. OpenAI allows up to 80 characters in package validation and 30 in the final directory listing. [OpenAI submission limits](https://developers.openai.com/plugins/deploy/submission-errors)
 
 ## Prepared in source
 
@@ -24,7 +24,7 @@ Use the [GitHub releases](https://github.com/res-sky/shopify-app-skills/releases
 ## Remaining before store submission
 
 1. Do not treat package validation as store approval. Complete the external portal checks and resolve every platform finding before submitting.
-2. Clear the repository exposure review before making `res-sky/shopify-app-skills` public. For Claude, select `chore/plugin-marketplace` and plugin path `plugins/claude` in that repository. Anthropic can review the private source with the required GitHub access and consent. The repository must be public before the listing goes live. Verify the [repository installation section](https://github.com/res-sky/shopify-app-skills#install), [current GitHub release](https://github.com/res-sky/shopify-app-skills/releases/latest), and marketplace branch can all be reached without authentication before deploying the website copy that links to them.
+2. For Claude, validate the [Claude Directory build](#claude-directory-build) in the official portal. Use the public `res-sky/shopify-app-skills` repository and the immutable bundle tag for the version under review.
 3. Review and publish the source-owned overview and support pages. Apply the Toolkit sections to the current English Privacy and Terms records in Sanity, preserving other draft content and heading anchors. Verify those public destinations before adding their HTTPS URLs to the listing metadata. OpenAI makes the URL fields optional for a skills-only ZIP and requires a published, applicable privacy policy and a support contact.
 4. Verify the publisher identity in each platform account. **Mix Systems** is the chosen display name; its profile verification is not established by the package.
 5. Prepare the OpenAI public ZIP with the approved shorter title, public release notes, and skills-only metadata in the listing draft. Keep `requires_local_executor: true` and verify the workflows on ChatGPT Desktop. If the portal rejects the flag, contact an OpenAI representative for the submitting organization. Confirm availability in all supported countries in the portal.
@@ -35,6 +35,14 @@ This plugin itself does not process payments or make purchases. It has no MCP re
 ## Confirmed publishing routes
 
 - **OpenAI and Codex:** The OpenAI plugin directory is shared by ChatGPT and Codex. The skills-only archive needs no MCP demo, test cases, or reviewer credentials, and current ZIP guidance permits the four listing URL fields to be omitted. The Directory still requires a clear, published privacy policy, and the package requires portal identity checks, skill scans, any local-execution eligibility, and required attestations. Website and support links can be added after their pages are published and verified.
-- **Claude:** Use the `plugins/claude` folder on `chore/plugin-marketplace` in the existing repository. Submit it as a plugin bundle through the paid Claude account or authorized organization that should own the listing. [Claude directory submission](https://claude.com/docs/plugins/submit)
+- **Claude:** Use the reviewed Directory bundle at the root of its tag in the existing repository. Use the paid Claude account or authorized organization that should own the listing. [Claude directory submission](https://claude.com/docs/plugins/submit)
 
 The official platform references used for this preparation are [OpenAI package and submission guidance](https://developers.openai.com/plugins/build/plugins), [OpenAI submission requirements](https://developers.openai.com/plugins/deploy/submission-errors), [submitting Claude Code skills to OpenAI](https://developers.openai.com/plugins/guides/submit-claude-plugin), [Claude plugin publishing](https://code.claude.com/docs/en/plugins/publish), and [Anthropic's plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist).
+
+## Claude Directory build
+
+The **Claude Directory** workflow runs after Release publishes or verifies the current release on `main`. To bootstrap the current release or retry its Directory build, run **Claude Directory** on `main` from the Actions tab. It verifies the GitHub Release checksums, applies [the Directory text changes](claude-directory.patch), removes the local setup executable, and verifies the new **Mix Systems App Engineering Toolkit** bundle in a clean Claude Code session. If a later release changes overlapping text or introduces unsupported files, review the bundle changes and update the patch before retrying.
+
+For v0.3.3, CI requires the reviewed 52-file, 23-skill archive, SHA-256 `b28200706f7ce7f036a127c86a90699753c2ab1e43e6e472d9d50954aa2263b7`. The job prints the archive checksum and bundle commit. The bundle commit records the source release tag and commit. Both `claude-v0.3.3` and `claude-latest` initially point to that parentless commit. Later releases create a new immutable `claude-vX.Y.Z` tag and advance the rolling tag. The source `vX.Y.Z` tags and the Git marketplace use their own release flow.
+
+In the Claude portal, choose the plugin bundle source, enter `res-sky/shopify-app-skills`, choose `claude-v0.3.3`, and use the repository root as the plugin path. Select **Validate** and compare the resolved commit with the workflow output. Each later review can use its immutable version tag. Use `claude-latest` only when intentionally following the current validated build. The CI check and portal validation are separate. [Claude source validation](https://claude.com/docs/plugins/submit#enter-the-source-and-validate)

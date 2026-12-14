@@ -118,6 +118,13 @@ jobs:
       - name: Check fresh Claude Code and Codex loading through Git
         run: node scripts/check-marketplace-hosts.ts --directory "$RUNNER_TEMP/toolkit-marketplace"
 
+  publish-claude-directory:
+    needs: release
+    if: ${{ !inputs.sync_marketplace }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/claude-directory.yml
+
   publish-marketplace:
     needs: [release, verify-published-packages]
     if: needs.verify-published-packages.result == 'success' && (vars.TOOLKIT_PRIVATE_MARKETPLACE != 'false' || inputs.sync_marketplace)
