@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "shopify-app-skills",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "source": "./plugins/claude",
       "description": "Shopify App Engineering Toolkit"
     }

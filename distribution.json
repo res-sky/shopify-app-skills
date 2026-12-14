@@ -1,18 +1,18 @@
 {
   "marketplace": "mix-systems",
   "repositoryId": 1443589899,
-  "tag": "v0.3.2",
-  "commit": "a1c4e8caffbc6f04b5120ef472edb668a50554da",
+  "tag": "v0.3.3",
+  "commit": "d928210ee35911f665efa817ab34757c3ae63f85",
   "packages": [
     {
       "host": "claude",
-      "filename": "shopify-app-skills-claude-0.3.2.zip",
-      "sha256": "05549e4e726b7ae8d82ca0437ace3a82e0f9e26c09e8f5846262635d49a3237d"
+      "filename": "shopify-app-skills-claude-0.3.3.zip",
+      "sha256": "da21d809d72707b94221da2747fc76c5fee7ef524b547d82f060640a9eeec827"
     },
     {
       "host": "openai",
-      "filename": "shopify-app-skills-openai-0.3.2.zip",
-      "sha256": "29dd88b7b694d463ced85ae3ab1a4502ee8de6d2afbcf0f793369a0fe06394c7"
+      "filename": "shopify-app-skills-openai-0.3.3.zip",
+      "sha256": "dd7c7b6ca77d4a9fb0bcc8553c6c3dffbd701943becabbb3e17e51c6f6ce8d01"
     }
   ]
 }

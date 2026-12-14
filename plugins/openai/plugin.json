@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "shopify-app-skills",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
   "author": {
     "name": "Mix Systems"
@@ -48,7 +48,7 @@
         ]
       },
       "publication": {
-        "release_notes": "## [0.3.2](https://github.com/res-sky/shopify-app-skills/compare/v0.3.1...v0.3.2) (2026-12-13)\n\n\n### Merged pull requests\n\n- refactor: extract TypeScript companion contracts and constants ([#5](https://github.com/res-sky/shopify-app-skills/pull/5))\n- Automate toolkit releases and private marketplace delivery ([#6](https://github.com/res-sky/shopify-app-skills/pull/6))",
+        "release_notes": "Recovered release from tagged commit d928210ee35911f665efa817ab34757c3ae63f85.\n\nchore: establish clean toolkit release history",
         "countries": []
       }
     }

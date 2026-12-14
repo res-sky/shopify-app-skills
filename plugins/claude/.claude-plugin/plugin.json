@@ -1,7 +1,7 @@
 {
   "name": "shopify-app-skills",
   "displayName": "Shopify App Engineering Toolkit",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
   "author": {
     "name": "Mix Systems"
