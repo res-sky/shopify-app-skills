@@ -1,0 +1,55 @@
+name: Claude Directory
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-directory-${{ github.repository_id }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository_id == '1443589899' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: .nvmrc
+          install: false
+      - name: Select the latest published source release
+        id: source
+        run: bash scripts/ci/select-published-packages.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MARKETPLACE_ONLY: 'true'
+          RECOVER_TAG: ''
+      - name: Install authoring dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install pinned Claude Code
+        run: npm install --prefix "$RUNNER_TEMP/claude-directory-tools" --no-package-lock --no-audit --no-fund @anthropic-ai/claude-code@2.1.310
+      - name: Use pinned Claude Code
+        run: echo "$RUNNER_TEMP/claude-directory-tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Build, validate and load the Claude Directory bundle
+        id: verify
+        run: bash scripts/ci/verify-claude-directory.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.source.outputs.tag }}
+          COMMIT: ${{ steps.source.outputs.commit }}
+      - name: Publish the immutable bundle tag and advance Claude latest
+        run: node scripts/publish-claude-directory.ts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.source.outputs.tag }}
+          COMMIT: ${{ steps.source.outputs.commit }}
+          DIRECTORY_SHA256: ${{ steps.verify.outputs.sha256 }}
