@@ -1,0 +1,18 @@
+{
+  "name": "mix-systems-app-engineering",
+  "displayName": "Mix Systems App Engineering Toolkit",
+  "version": "0.3.3",
+  "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
+  "author": {
+    "name": "Mix Systems"
+  },
+  "license": "MIT",
+  "keywords": [
+    "shopify",
+    "app-development",
+    "testing",
+    "storefront",
+    "polaris",
+    "app-bridge"
+  ]
+}
