@@ -1,0 +1,33 @@
+{
+  "branches": ["main"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    "./scripts/semantic-release-pull-requests.ts",
+    "./scripts/semantic-release-prepare.ts",
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          {
+            "path": "artifacts/release-claude.zip",
+            "name": "shopify-app-skills-claude-${nextRelease.version}.zip",
+            "label": "Claude plugin package"
+          },
+          {
+            "path": "artifacts/release-openai.zip",
+            "name": "shopify-app-skills-openai-${nextRelease.version}.zip",
+            "label": "Codex plugin package"
+          },
+          {
+            "path": "artifacts/checksums.json",
+            "label": "SHA-256 checksums"
+          }
+        ],
+        "successCommentCondition": false,
+        "failCommentCondition": false
+      }
+    ]
+  ]
+}

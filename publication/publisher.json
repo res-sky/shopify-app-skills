@@ -1,0 +1,19 @@
+{
+  "legalEntityName": "RES SKY LTD",
+  "copyrightHolder": "RES SKY LTD",
+  "publisherDisplayName": "Mix Systems",
+  "alternativePublisherDisplayName": "RES SKY",
+  "countryTargeting": {
+    "openai": "All supported countries; extensions.com.openai.publication.countries is an empty array",
+    "claude": "All supported countries; the documented plugin manifest has no per-plugin country field, so select all if the directory portal presents a target setting"
+  },
+  "identitySource": "User-provided legal name and permitted publisher display names; Mix Systems selected as the commercial name",
+  "platformIdentityVerification": "Pending; a supplied commercial or legal name does not establish a verified publishing profile",
+  "license": "MIT; selected for the public package",
+  "publicWebsite": null,
+  "websiteProposal": {
+    "base": "https://discount-mixer.com/shopify-app-engineering",
+    "status": "Toolkit overview/support and Toolkit sections in existing Privacy/Terms pages prepared locally; overview/support remain noindex, unpublished or unverified as public listing destinations",
+    "contact": "Existing sitewide footer Contact support route; the Toolkit support page asks visitors to identify the product. No new mailbox or form."
+  }
+}

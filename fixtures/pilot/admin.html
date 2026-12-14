@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controlled merchant fixture</title>
+<style>body{font:16px system-ui;max-width:800px;margin:40px auto;padding:16px}label{display:block;margin-block:12px}input{font:inherit;padding:8px}button{font:inherit;margin:8px;padding:8px}aside{padding:12px;background:#eaf6f2}rss-featured-products{display:block;margin-top:16px}</style>
+<h1>Widget settings</h1><aside>Controlled fixture: simulated picker, local SQLite, no live Shopify or Polaris.</aside>
+<form id="settings"><label>Widget title <input name="title" required maxlength="80"></label><button type="button" id="choose">Choose products</button><ul id="selected" aria-label="Selected products"></ul><button type="submit">Save settings</button></form>
+<p role="status" id="status" aria-live="polite"></p><h2>Draft preview</h2><div id="preview"></div><p id="preview-status" aria-live="polite"></p><a id="storefront" href="/storefront">View storefront</a>
+<dialog id="picker" aria-labelledby="picker-title"><h2 id="picker-title">Fixture product picker</h2><div id="choices"></div><button type="button" id="apply">Apply selection</button><button type="button" id="cancel">Cancel</button></dialog>
+<script type="module" src="/admin.mjs"></script></html>

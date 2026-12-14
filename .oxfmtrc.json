@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "singleQuote": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/*.md",
+    "fixtures/pilot/*.html",
+    "evals/**",
+    "/.agents/plugins/marketplace.json",
+    "/.claude-plugin/marketplace.json",
+    "/pnpm-lock.yaml"
+  ]
+}

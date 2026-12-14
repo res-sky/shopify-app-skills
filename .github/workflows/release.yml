@@ -1,0 +1,141 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      recover_tag:
+        description: Existing release tag to recover, for example v0.3.3
+        type: string
+        required: false
+      sync_marketplace:
+        description: Verify and sync the latest published release to the Git marketplace
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semantic-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository_id == '1443589899' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.published.outputs.tag }}
+      commit: ${{ steps.published.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: .nvmrc
+          cache: true
+          install: false
+
+      - name: Require the existing release baseline
+        run: node scripts/check-release-baseline.ts
+
+      - name: Check dispatch inputs
+        if: inputs.sync_marketplace && inputs.recover_tag != ''
+        run: bash scripts/ci/reject-conflicting-release-inputs.sh
+
+      - name: Recover an existing release tag
+        if: github.event_name == 'workflow_dispatch' && inputs.recover_tag != ''
+        run: node scripts/recover-release.ts --tag "$RECOVER_TAG"
+        env:
+          RECOVER_TAG: ${{ inputs.recover_tag }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Require the published bootstrap for automatic releases
+        if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
+        run: bash scripts/ci/require-published-baseline.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint, check formatting, type-check, validate packages, and run Node tests
+        if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
+        run: pnpm run check
+
+      - name: Install the Playwright browser
+        if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run browser fixture tests
+        if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
+        run: pnpm run test:e2e
+
+      - name: Version and publish the plugin packages
+        if: ${{ !inputs.sync_marketplace && !inputs.recover_tag }}
+        run: pnpm run release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Select the published package pair
+        id: published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RECOVER_TAG: ${{ inputs.recover_tag }}
+          MARKETPLACE_ONLY: ${{ inputs.sync_marketplace }}
+        run: bash scripts/ci/select-published-packages.sh
+
+  verify-published-packages:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    outputs:
+      receipt_sha256: ${{ steps.stage.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: .nvmrc
+          install: false
+      - name: Install authoring dependencies and pinned native hosts
+        run: bash scripts/ci/install-verification-hosts.sh
+      - name: Verify and stage the exact published archives
+        id: stage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag }}
+          COMMIT: ${{ needs.release.outputs.commit }}
+        run: bash scripts/ci/stage-published-marketplace.sh verify
+      - name: Check fresh Claude Code and Codex loading through Git
+        run: node scripts/check-marketplace-hosts.ts --directory "$RUNNER_TEMP/toolkit-marketplace"
+
+  publish-marketplace:
+    needs: [release, verify-published-packages]
+    if: needs.verify-published-packages.result == 'success' && (vars.TOOLKIT_PRIVATE_MARKETPLACE != 'false' || inputs.sync_marketplace)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          node-version-file: .nvmrc
+          install: false
+      - name: Install authoring dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Publish the host-verified payloads to the marketplace branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag }}
+          COMMIT: ${{ needs.release.outputs.commit }}
+          VERIFIED_DIGEST: ${{ needs.verify-published-packages.outputs.receipt_sha256 }}
+        run: bash scripts/ci/stage-published-marketplace.sh publish

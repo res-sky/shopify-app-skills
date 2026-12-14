@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "env": { "node": true },
+  "ignorePatterns": ["evals/**"],
+  "overrides": [
+    {
+      "files": ["fixtures/pilot/admin.mjs", "fixtures/pilot/runtime.mjs", "fixtures/pilot/widget.mjs"],
+      "env": { "node": false, "browser": true }
+    }
+  ]
+}

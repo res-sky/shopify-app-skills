@@ -1,0 +1,15 @@
+{
+  "name": "res-sky-private",
+  "owner": {
+    "name": "Mix Systems"
+  },
+  "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
+  "plugins": [
+    {
+      "name": "shopify-app-skills",
+      "version": "0.1.3",
+      "source": "./dist/claude",
+      "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch."
+    }
+  ]
+}
