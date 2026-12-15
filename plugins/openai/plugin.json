@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "skill-mix",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
   "author": {
     "name": "Mix Systems"
@@ -48,7 +48,7 @@
         ]
       },
       "publication": {
-        "release_notes": "## [0.3.4](https://github.com/res-sky/skill-mix/compare/v0.3.3...v0.3.4) (2026-12-15)\n\n\n### Merged pull requests\n\n- ci: automate Claude Directory tags ([#7](https://github.com/res-sky/skill-mix/pull/7))\n- refactor: prepare Skill Mix plugin branding ([#8](https://github.com/res-sky/skill-mix/pull/8))\n- docs: release Skill Mix under the new plugin ID ([#9](https://github.com/res-sky/skill-mix/pull/9))",
+        "release_notes": "## [0.3.5](https://github.com/res-sky/skill-mix/compare/v0.3.4...v0.3.5) (2026-12-15)\n\n\n### Bug Fixes\n\n* add Skill Mix links to the Claude Directory listing ([81656be](https://github.com/res-sky/skill-mix/commit/81656be7bed18a0f6c17bd5af0d459b8c7f4e024))",
         "countries": []
       }
     }

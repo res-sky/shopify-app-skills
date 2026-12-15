@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "skill-mix",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "source": "./plugins/claude",
       "description": "Skill Mix"
     }

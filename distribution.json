@@ -1,18 +1,18 @@
 {
   "marketplace": "mix-systems",
   "repositoryId": 1443589899,
-  "tag": "v0.3.4",
-  "commit": "bb4b73a8f0290256718f139ff849e5db282f633c",
+  "tag": "v0.3.5",
+  "commit": "e989c814a1e3ee91218debcfc6f116e827149d3e",
   "packages": [
     {
       "host": "claude",
-      "filename": "skill-mix-claude-0.3.4.zip",
-      "sha256": "91d7e8ecbea750df682a8d75f368c550c1aa926fef0deedd4797f6088cfd450a"
+      "filename": "skill-mix-claude-0.3.5.zip",
+      "sha256": "80a15faf0934871398ac42fe5ed7da4f4ace036e4946c0c2a66f136beba2431e"
     },
     {
       "host": "openai",
-      "filename": "skill-mix-openai-0.3.4.zip",
-      "sha256": "f802e07d67447131bab9b9c10263c2095e3a730b383bc958724260360bb3d0e4"
+      "filename": "skill-mix-openai-0.3.5.zip",
+      "sha256": "6e3f72a08164f6d81b6eb8dd7180557fc316d1e9ce39d417234a18c60bbcb7a3"
     }
   ]
 }
