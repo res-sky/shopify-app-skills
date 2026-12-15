@@ -4,9 +4,14 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { BuildClaudeDirectory } from './build-claude-directory.types.ts';
-import { CLAUDE_DIRECTORY_MANIFEST } from './claude-directory.constants.ts';
+import {
+  CLAUDE_DIRECTORY_LISTING_LINKS,
+  CLAUDE_DIRECTORY_LISTING_MIN_VERSION,
+  CLAUDE_DIRECTORY_MANIFEST,
+} from './claude-directory.constants.ts';
 import { ROOT } from './lib.constants.ts';
 import { filesIn, json, skillsIn } from './lib.ts';
+import { compareVersions } from './release-git.ts';
 import { releaseIdentity } from './release-identity.ts';
 import { RELEASE_BASELINE_TAG, STABLE_VERSION } from './release.constants.ts';
 
@@ -56,6 +61,10 @@ export const buildClaudeDirectory: BuildClaudeDirectory = async ({ source, bundl
   manifest.name = directoryId;
   manifest.displayName = directoryTitle;
   delete manifest.icon;
+  // Retries must reproduce the already tagged Directory archives.
+  if (compareVersions(version, CLAUDE_DIRECTORY_LISTING_MIN_VERSION) >= 0) {
+    Object.assign(manifest, CLAUDE_DIRECTORY_LISTING_LINKS);
+  }
   await writeFile(path.join(bundle, CLAUDE_DIRECTORY_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   await rename(path.join(bundle, 'assets/logo.png'), path.join(bundle, '.claude-plugin/icon.png'));
   for (const relative of [

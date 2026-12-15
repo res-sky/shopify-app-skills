@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
+import { buildClaudeDirectory } from '../scripts/build-claude-directory.ts';
 import { build } from '../scripts/build.ts';
+import { CLAUDE_DIRECTORY_MANIFEST } from '../scripts/claude-directory.constants.ts';
 import { ROOT } from '../scripts/lib.constants.ts';
 import { json, skillsIn } from '../scripts/lib.ts';
 import { prepare } from '../scripts/semantic-release-prepare.ts';
@@ -29,6 +31,46 @@ test('both hosts ship the same complete skill/resource source', async () => {
     'theme-app-extension',
   ]) {
     assert(result.openai.skills.includes(entryPoint), `${entryPoint} is missing from the release`);
+  }
+});
+
+test('Claude Directory adds listing links from v0.3.5 while older bundles and host manifests keep their fields', async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'rss-claude-listing-test-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = path.join(directory, 'source');
+  await cp(path.join(ROOT, 'dist/claude'), source, { recursive: true });
+  const sourceManifest = path.join(source, CLAUDE_DIRECTORY_MANIFEST);
+  const manifest = await json(sourceManifest);
+  const expected = {
+    homepage: 'https://discount-mixer.com/skill-mix',
+    repository: 'https://github.com/res-sky/skill-mix',
+    documentationUrl:
+      'https://github.com/res-sky/skill-mix/blob/main/docs/installation.md#git-marketplace-installation',
+    supportUrl: 'https://discount-mixer.com/skill-mix#contact-support',
+    privacyPolicyUrl: 'https://discount-mixer.com/privacy-and-policy#shopify-app-engineering-data-handling',
+    termsOfServiceUrl: 'https://discount-mixer.com/terms-of-service#shopify-app-engineering-terms',
+  };
+  for (const version of ['0.3.4', '0.3.5']) {
+    const bundle = path.join(directory, version);
+    const hostManifest = { ...manifest, version };
+    await writeFile(sourceManifest, JSON.stringify(hostManifest));
+    const { skills } = await buildClaudeDirectory({
+      source,
+      bundle,
+      archive: path.join(directory, `claude-directory-${version}.zip`),
+      tag: `v${version}`,
+    });
+    const listing = await json(path.join(bundle, CLAUDE_DIRECTORY_MANIFEST));
+    assert.equal(skills, (await skillsIn(source)).length);
+    assert.equal(listing.name, 'skill-mix');
+    assert.equal(listing.displayName, 'Skill Mix');
+    assert.equal(listing.author.name, 'Mix Systems');
+    assert.equal(listing.version, version);
+    for (const [key, value] of Object.entries(expected)) {
+      assert.equal(listing[key], version === '0.3.5' ? value : undefined, key);
+      assert.equal(hostManifest[key], undefined, key);
+    }
+    assert.deepEqual(await json(sourceManifest), hostManifest);
   }
 });
 
