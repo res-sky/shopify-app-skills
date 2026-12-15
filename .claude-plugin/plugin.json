@@ -1,0 +1,24 @@
+{
+  "name": "skill-mix",
+  "displayName": "Skill Mix",
+  "version": "0.3.5",
+  "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
+  "author": {
+    "name": "Mix Systems"
+  },
+  "license": "MIT",
+  "keywords": [
+    "shopify",
+    "app-development",
+    "testing",
+    "storefront",
+    "polaris",
+    "app-bridge"
+  ],
+  "homepage": "https://discount-mixer.com/skill-mix",
+  "repository": "https://github.com/res-sky/skill-mix",
+  "documentationUrl": "https://github.com/res-sky/skill-mix/blob/main/docs/installation.md#git-marketplace-installation",
+  "supportUrl": "https://discount-mixer.com/skill-mix#contact-support",
+  "privacyPolicyUrl": "https://discount-mixer.com/privacy-and-policy#shopify-app-engineering-data-handling",
+  "termsOfServiceUrl": "https://discount-mixer.com/terms-of-service#shopify-app-engineering-terms"
+}
