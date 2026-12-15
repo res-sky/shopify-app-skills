@@ -1,11 +1,11 @@
 {
   "name": "mix-systems",
   "interface": {
-    "displayName": "Shopify App Engineering Toolkit"
+    "displayName": "Skill Mix"
   },
   "plugins": [
     {
-      "name": "shopify-app-skills",
+      "name": "skill-mix",
       "source": {
         "source": "local",
         "path": "./plugins/openai"

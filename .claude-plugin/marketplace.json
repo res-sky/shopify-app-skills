@@ -3,13 +3,13 @@
   "owner": {
     "name": "Mix Systems"
   },
-  "description": "Shopify App Engineering Toolkit",
+  "description": "Skill Mix",
   "plugins": [
     {
-      "name": "shopify-app-skills",
-      "version": "0.3.3",
+      "name": "skill-mix",
+      "version": "0.3.4",
       "source": "./plugins/claude",
-      "description": "Shopify App Engineering Toolkit"
+      "description": "Skill Mix"
     }
   ]
 }

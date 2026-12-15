@@ -6,7 +6,7 @@
   "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
   "plugins": [
     {
-      "name": "shopify-app-skills",
+      "name": "skill-mix",
       "source": "./",
       "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch."
     }
