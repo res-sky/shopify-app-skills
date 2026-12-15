@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify App Editions"
+  short_description: "Shopify App Editions workflow and checks"
+  default_prompt: "Use $app-editions for the requested Shopify app task."

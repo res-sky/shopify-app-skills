@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Backend Feature"
+  short_description: "Shopify Backend Feature workflow and checks"
+  default_prompt: "Use $backend-feature for the requested Shopify app task."

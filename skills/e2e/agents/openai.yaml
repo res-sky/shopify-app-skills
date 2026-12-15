@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser Testing"
+  short_description: "Browser Testing workflow and checks"
+  default_prompt: "Use $e2e for the requested Shopify app task."

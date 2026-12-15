@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify App Review"
+  short_description: "Shopify App Review workflow and checks"
+  default_prompt: "Use $app-review for the requested Shopify app task."

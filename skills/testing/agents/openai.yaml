@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Testing"
+  short_description: "Shopify Testing workflow and checks"
+  default_prompt: "Use $testing for the requested Shopify app task."

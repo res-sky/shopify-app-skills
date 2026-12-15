@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Admin GraphQL"
+  short_description: "Shopify Admin GraphQL workflow and checks"
+  default_prompt: "Use $admin-graphql for the requested Shopify app task."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Webhook Job"
+  short_description: "Shopify Webhook Job workflow and checks"
+  default_prompt: "Use $webhook-job for the requested Shopify app task."

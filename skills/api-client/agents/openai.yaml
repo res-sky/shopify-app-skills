@@ -1,0 +1,4 @@
+interface:
+  display_name: "Storefront API Client"
+  short_description: "Storefront API Client workflow and checks"
+  default_prompt: "Use $api-client for the requested Shopify app task."

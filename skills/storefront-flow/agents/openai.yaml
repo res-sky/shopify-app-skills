@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopper Interactions"
+  short_description: "Shopper Interactions workflow and checks"
+  default_prompt: "Use $storefront-flow for the requested Shopify app task."

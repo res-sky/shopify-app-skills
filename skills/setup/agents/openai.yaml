@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify App Setup"
+  short_description: "Shopify App Setup workflow and checks"
+  default_prompt: "Use $setup for the requested Shopify app task."

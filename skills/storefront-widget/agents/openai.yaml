@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Storefront Widget"
+  short_description: "Shopify Storefront Widget workflow and checks"
+  default_prompt: "Use $storefront-widget for the requested Shopify app task."

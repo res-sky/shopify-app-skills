@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify Storefront Runtime"
+  short_description: "Shopify Storefront Runtime workflow and checks"
+  default_prompt: "Use $storefront-runtime for the requested Shopify app task."
