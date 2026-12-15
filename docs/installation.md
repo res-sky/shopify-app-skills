@@ -1,9 +1,9 @@
 # Installed-host verification
 
-Use the plugin ID in the manifest of the release you install. The published
-v0.3.3 archives use `shopify-app-skills`. The first Skill Mix release will use
-`skill-mix`; the skill IDs stay the same, so `shopify-app-skills:setup` becomes
-`skill-mix:setup`. Earlier archived releases may use `res-sky-shopify`.
+Use the plugin ID in the manifest of the release you install. Skill Mix uses
+`skill-mix`, with invocations such as `skill-mix:setup`. The original v0.3.3
+ZIPs on GitHub use `shopify-app-skills` and remain available for pinned
+installs. Earlier archived releases may use `res-sky-shopify`.
 
 See the [published v0.2.0 pilot checks](validation.md#published-v020-pilot-on-13-december-2026)
 for the latest evidence under the earlier identity.
@@ -67,28 +67,28 @@ in [publication](../publication/README.md).
 Register the `mix-systems` marketplace from `res-sky/skill-mix` once.
 Use the `chore/plugin-marketplace` branch, which contains the exact released
 packages. Access follows the repository's GitHub visibility and permissions.
-The commands below install the currently published v0.3.3. After the first
-Skill Mix release is listed in the catalog, refresh the marketplace and install
-`skill-mix@mix-systems` as a new plugin in each host. Start a fresh session and
-use the new namespace. The GitHub release ZIPs remain available to pin v0.3.3.
+If you already have the catalog or the older `shopify-app-skills` plugin,
+refresh the marketplace using the command for your host, then install
+`skill-mix@mix-systems` as a new plugin. Start a fresh session to use the
+`skill-mix` namespace.
 
 **Claude Code**
 
 ```sh
 claude plugin marketplace add 'res-sky/skill-mix#chore/plugin-marketplace'
-claude plugin install shopify-app-skills@mix-systems
+claude plugin install skill-mix@mix-systems
 ```
 
 Start a fresh session. Enable auto-update for this marketplace in Claude Code
 or run `claude plugin marketplace update mix-systems` and then
-`claude plugin update shopify-app-skills@mix-systems`.
+`claude plugin update skill-mix@mix-systems`.
 [Claude Code private marketplaces](https://code.claude.com/docs/en/plugins/host-marketplace)
 
 **Codex**
 
 ```sh
 codex plugin marketplace add res-sky/skill-mix --ref chore/plugin-marketplace
-codex plugin add shopify-app-skills@mix-systems
+codex plugin add skill-mix@mix-systems
 ```
 
 Start a fresh session. Run

@@ -7,7 +7,7 @@
         "displayName": "Skill Mix",
         "shortDescription": "Shopify app development skills",
         "websiteURL": "https://discount-mixer.com/skill-mix",
-        "supportURL": "https://discount-mixer.com/skill-mix#support",
+        "supportURL": "https://discount-mixer.com/skill-mix#contact-support",
         "privacyPolicyURL": "https://discount-mixer.com/privacy-and-policy#shopify-app-engineering-data-handling",
         "termsOfServiceURL": "https://discount-mixer.com/terms-of-service#shopify-app-engineering-terms",
         "longDescription": "Build and maintain Shopify apps from the first authenticated feature through launch. Work with React Router, Remix, or your existing Shopify integration. Use focused workflows for Admin GraphQL, Polaris and App Bridge, app editions and feature entitlements, Shopify App Pricing and Billing API integrations, storefront widgets and theme extensions, webhooks, and Shopify Functions including discounts and checkout validation. Verify changes with repository, browser and development-store checks. The toolkit contains coding-agent instructions and a local command probe. Shopify documentation, schemas and platform validation come from the separate official Shopify AI Toolkit and applicable project tooling. Project changes, commands and external lookups use your host agent's permissions.",

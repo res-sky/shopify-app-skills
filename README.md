@@ -24,7 +24,7 @@ The toolkit is independent of Shopify, OpenAI, and Anthropic. It does not claim 
 
 ## Install
 
-Register the `mix-systems` Git marketplace from `chore/plugin-marketplace` and install the plugin ID published in that catalog. v0.3.3 uses `shopify-app-skills@mix-systems`; the first Skill Mix release will use `skill-mix@mix-systems`. See the [Git marketplace commands](docs/installation.md#git-marketplace-installation) and [GitHub releases](https://github.com/res-sky/skill-mix/releases) for standalone packages and checksums.
+Register the `mix-systems` Git marketplace from `chore/plugin-marketplace` and install `skill-mix@mix-systems`. If you already have `shopify-app-skills@mix-systems`, refresh the catalog and install Skill Mix as a new plugin. See the [Git marketplace commands](docs/installation.md#git-marketplace-installation) and [GitHub Releases](https://github.com/res-sky/skill-mix/releases) for standalone packages and checksums, including the original v0.3.3 ZIPs.
 
 ## Build and validate
 
