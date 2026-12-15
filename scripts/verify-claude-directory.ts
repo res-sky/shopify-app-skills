@@ -3,12 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { buildClaudeDirectory } from './build-claude-directory.ts';
-import { CLAUDE_DIRECTORY_PLUGIN } from './claude-directory.constants.ts';
 import { skillsIn } from './lib.ts';
+import { releaseIdentity } from './release-identity.ts';
 import { stageMarketplace } from './stage-marketplace.ts';
 
 const { GITHUB_REPOSITORY: repository, TAG: tag, COMMIT: commit, RUNNER_TEMP: scratch } = process.env;
 assert(repository && tag && commit && scratch);
+const { directoryId } = releaseIdentity(tag);
 const release = path.join(scratch, 'claude-directory-release');
 const bundle = path.join(scratch, 'claude-directory-bundle');
 const receipt = await stageMarketplace({ repository, tag, commit, destination: release });
@@ -69,8 +70,8 @@ const loaded = response
   .find((entry) => entry.type === 'control_response' && entry.response?.request_id === 'directory-load');
 const commands = loaded?.response?.response?.commands
   .map(({ name }: { name: string }) => name)
-  .filter((name: string) => name.startsWith(`${CLAUDE_DIRECTORY_PLUGIN}:`));
-const expected = (await skillsIn(bundle)).map(({ name }) => `${CLAUDE_DIRECTORY_PLUGIN}:${name}`).sort();
+  .filter((name: string) => name.startsWith(`${directoryId}:`));
+const expected = (await skillsIn(bundle)).map(({ name }) => `${directoryId}:${name}`).sort();
 assert.deepEqual(commands?.sort(), expected);
 const publishedClaude = receipt.packages.find(({ host }) => host === 'claude');
 console.error(`Claude Directory: ${files} files, ${skills} native skills from published ${publishedClaude?.filename}.`);

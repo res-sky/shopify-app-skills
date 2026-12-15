@@ -8,13 +8,9 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { discoverCodexSkills } from './check-codex-host.ts';
 import { filesIn, json, skillsIn } from './lib.ts';
-import {
-  MARKETPLACE_BRANCH,
-  MARKETPLACE_NAME,
-  MARKETPLACE_PLUGIN,
-  MARKETPLACE_RECEIPT,
-} from './marketplace.constants.ts';
+import { MARKETPLACE_BRANCH, MARKETPLACE_NAME, MARKETPLACE_RECEIPT } from './marketplace.constants.ts';
 import { PACKAGE_HOSTS, SETUP_HELPER_DIRECTORY, SETUP_HELPER_SCRIPT } from './package.constants.ts';
+import { releaseIdentity } from './release-identity.ts';
 import type { DistributionReceipt } from './stage-marketplace.types.ts';
 
 const hashes = async (directory: string) =>
@@ -31,6 +27,7 @@ const verify = async (directory: string) => {
   const receipt = await json<DistributionReceipt>(path.join(directory, MARKETPLACE_RECEIPT));
   assert.equal(receipt.marketplace, MARKETPLACE_NAME);
   const version = receipt.tag.slice(1);
+  const { packageId } = releaseIdentity(receipt.tag);
   const scratch = await realpath(await mkdtemp(path.join(tmpdir(), 'shopify-marketplace-hosts-')));
   try {
     const gitSource = path.join(scratch, 'git-source');
@@ -53,7 +50,7 @@ const verify = async (directory: string) => {
       `Smoke test ${receipt.tag}`,
     );
 
-    const url = 'https://marketplace-smoke.invalid/shopify-app-skills.git';
+    const url = 'https://marketplace-smoke.invalid/skill-mix.git';
     const env = {
       ...process.env,
       GIT_CONFIG_COUNT: '1',
@@ -82,7 +79,7 @@ const verify = async (directory: string) => {
       });
     const codex = (...args: string[]) =>
       execFileSync('codex', args, { cwd: project, env: codexEnv, encoding: 'utf8', timeout: 45_000 });
-    const selector = `${MARKETPLACE_PLUGIN}@${MARKETPLACE_NAME}`;
+    const selector = `${packageId}@${MARKETPLACE_NAME}`;
 
     for (const host of PACKAGE_HOSTS) {
       const root = path.join(directory, 'plugins', host);
@@ -96,11 +93,11 @@ const verify = async (directory: string) => {
       );
       assert.equal(probe.localStatus, 'local-probes-passed');
       assert.deepEqual(probe.actionsPerformed, []);
-      const expected = (await skillsIn(root)).map((skill) => `${MARKETPLACE_PLUGIN}:${skill.name}`).sort();
+      const expected = (await skillsIn(root)).map((skill) => `${packageId}:${skill.name}`).sort();
       assert(
         expected.length > 0 &&
-          expected.includes(`${MARKETPLACE_PLUGIN}:setup`) &&
-          expected.includes(`${MARKETPLACE_PLUGIN}:admin-graphql`),
+          expected.includes(`${packageId}:setup`) &&
+          expected.includes(`${packageId}:admin-graphql`),
       );
 
       if (host === 'claude') {
@@ -140,12 +137,12 @@ const verify = async (directory: string) => {
         const load = messages.find((entry) => entry.type === 'control_response')?.response?.response;
         const commands = load?.commands
           .map(({ name }: { name: string }) => name)
-          .filter((name: string) => name.startsWith(`${MARKETPLACE_PLUGIN}:`));
+          .filter((name: string) => name.startsWith(`${packageId}:`));
         assert.deepEqual(commands?.sort(), expected);
       } else {
         codex('plugin', 'marketplace', 'add', url, '--ref', MARKETPLACE_BRANCH);
         codex('plugin', 'add', selector, '--json');
-        const installed = path.join(codexProfile, 'plugins', 'cache', MARKETPLACE_NAME, MARKETPLACE_PLUGIN, version);
+        const installed = path.join(codexProfile, 'plugins', 'cache', MARKETPLACE_NAME, packageId, version);
         assert.deepEqual(await hashes(installed), await hashes(root));
         const response = await discoverCodexSkills({ cwd: project, version, env: codexEnv });
         const found = response.data

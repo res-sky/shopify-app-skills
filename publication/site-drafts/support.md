@@ -1,10 +1,10 @@
-# Shopify App Engineering Toolkit support
+# Skill Mix support
 
-Owner-review draft for `/shopify-app-engineering/support`. It uses the existing
+Owner-review draft for `/skill-mix#support`. It uses the existing
 sitewide footer support route and adds no new mailbox, form, or support promise.
 
-For questions about Shopify App Engineering Toolkit, follow the in-page link to
-the existing footer contact action and identify the Toolkit in your message.
+For questions about Skill Mix, follow the in-page link to
+the existing footer contact action and identify Skill Mix in your message.
 
 For setup or behavior reports, include:
 

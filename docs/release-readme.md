@@ -1,4 +1,4 @@
-# Shopify App Engineering Toolkit
+# Skill Mix
 
 Shopify app development workflows for coding agents, from a first authenticated feature through implementation, testing and launch. The toolkit follows the project's existing stack, including React Router, Remix and other supported Shopify integrations.
 

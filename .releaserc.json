@@ -12,12 +12,12 @@
         "assets": [
           {
             "path": "artifacts/release-claude.zip",
-            "name": "shopify-app-skills-claude-${nextRelease.version}.zip",
+            "name": "skill-mix-claude-${nextRelease.version}.zip",
             "label": "Claude plugin package"
           },
           {
             "path": "artifacts/release-openai.zip",
-            "name": "shopify-app-skills-openai-${nextRelease.version}.zip",
+            "name": "skill-mix-openai-${nextRelease.version}.zip",
             "label": "Codex plugin package"
           },
           {

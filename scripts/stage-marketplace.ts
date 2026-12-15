@@ -6,9 +6,10 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { json, skillsIn } from './lib.ts';
 import type { PluginIdentity } from './lib.types.ts';
-import { MARKETPLACE_NAME, MARKETPLACE_PLUGIN, MARKETPLACE_RECEIPT } from './marketplace.constants.ts';
+import { MARKETPLACE_NAME, MARKETPLACE_RECEIPT } from './marketplace.constants.ts';
 import { PACKAGE_HOSTS, SETUP_HELPER_DIRECTORY, SETUP_HELPER_FILES, SETUP_HELPER_SCOPE } from './package.constants.ts';
 import type { ReleaseArchive } from './package.types.ts';
+import { releaseIdentity } from './release-identity.ts';
 import { RELEASE_CHECKSUM_FILE, TOOLKIT_REPOSITORY_ID } from './release.constants.ts';
 import type { PublishedRelease, StageMarketplace, VerifyPackageParams } from './stage-marketplace.types.ts';
 
@@ -25,7 +26,7 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as archive:
 
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-const verifyPackage = async ({ host, bytes, version, destination, skills }: VerifyPackageParams) => {
+const verifyPackage = async ({ host, bytes, version, packageId, destination, skills }: VerifyPackageParams) => {
   const root = path.join(destination, 'plugins', host);
   await mkdir(root, { recursive: true });
   execFileSync('python3', ['-c', extract, root], { input: bytes });
@@ -37,7 +38,7 @@ const verifyPackage = async ({ host, bytes, version, destination, skills }: Veri
     host === 'claude' ? ['.claude-plugin/plugin.json'] : ['plugin.json', '.codex-plugin/plugin.json'];
   for (const manifestPath of manifestPaths) {
     const manifest = await json<PluginIdentity>(path.join(root, manifestPath));
-    assert.equal(manifest.name, MARKETPLACE_PLUGIN);
+    assert.equal(manifest.name, packageId);
     assert.equal(manifest.version, version);
     assert.equal(manifest.author.name, 'Mix Systems');
   }
@@ -70,15 +71,16 @@ export const stageMarketplace: StageMarketplace = async ({ repository, tag, comm
   };
 
   const version = tag.slice(1);
+  const { packageId, packageTitle } = releaseIdentity(tag);
   const inventory: ReleaseArchive[] = JSON.parse(download(RELEASE_CHECKSUM_FILE).toString());
   assert.deepEqual(inventory.map(({ host }) => host).sort(), [...PACKAGE_HOSTS].sort());
   await mkdir(destination);
   for (const { host, filename, bytes, sha256: digest, skills } of inventory) {
-    assert.equal(filename, `${MARKETPLACE_PLUGIN}-${host}-${version}.zip`);
+    assert.equal(filename, `${packageId}-${host}-${version}.zip`);
     const archive = download(filename);
     assert.equal(archive.length, bytes, filename);
     assert.equal(sha256(archive), digest, filename);
-    await verifyPackage({ host, bytes: archive, version, destination, skills });
+    await verifyPackage({ host, bytes: archive, version, packageId, destination, skills });
   }
 
   const writeCatalog = async (relative: string, catalog: object) => {
@@ -86,19 +88,18 @@ export const stageMarketplace: StageMarketplace = async ({ repository, tag, comm
     await mkdir(path.dirname(filename), { recursive: true });
     await writeFile(filename, `${JSON.stringify(catalog, null, 2)}\n`);
   };
-  const displayName = 'Shopify App Engineering Toolkit';
   await writeCatalog('.claude-plugin/marketplace.json', {
     name: MARKETPLACE_NAME,
     owner: { name: 'Mix Systems' },
-    description: displayName,
-    plugins: [{ name: MARKETPLACE_PLUGIN, version, source: './plugins/claude', description: displayName }],
+    description: packageTitle,
+    plugins: [{ name: packageId, version, source: './plugins/claude', description: packageTitle }],
   });
   await writeCatalog('.agents/plugins/marketplace.json', {
     name: MARKETPLACE_NAME,
-    interface: { displayName },
+    interface: { displayName: packageTitle },
     plugins: [
       {
-        name: MARKETPLACE_PLUGIN,
+        name: packageId,
         source: { source: 'local', path: './plugins/openai' },
         policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' },
         category: 'Developer Tools',

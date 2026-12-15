@@ -12,8 +12,8 @@
   "license": "MIT; selected for the public package",
   "publicWebsite": null,
   "websiteProposal": {
-    "base": "https://discount-mixer.com/shopify-app-engineering",
-    "status": "Toolkit overview/support and Toolkit sections in existing Privacy/Terms pages prepared locally; overview/support remain noindex, unpublished or unverified as public listing destinations",
-    "contact": "Existing sitewide footer Contact support route; the Toolkit support page asks visitors to identify the product. No new mailbox or form."
+    "base": "https://discount-mixer.com/skill-mix",
+    "status": "Review draft. Confirm the Skill Mix overview, its support section and the current Privacy and Terms anchors in production before using them in a listing.",
+    "contact": "Use the site-wide Contact support action linked from the Skill Mix overview support section."
   }
 }
