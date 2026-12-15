@@ -13,7 +13,7 @@
   "publicWebsite": null,
   "websiteProposal": {
     "base": "https://discount-mixer.com/skill-mix",
-    "status": "Review draft. Confirm the Skill Mix overview, its support section and the current Privacy and Terms anchors in production before using them in a listing.",
-    "contact": "Use the site-wide Contact support action linked from the Skill Mix overview support section."
+    "status": "Confirm the Skill Mix overview, the shared footer contact and both policy anchors in production before using them in a listing.",
+    "contact": "Use the site-wide Contact support action in the footer."
   }
 }

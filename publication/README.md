@@ -12,8 +12,8 @@ The [ChatGPT and Codex listing draft](listing-draft.json) uses **Skill Mix** for
 - Added a square 256 × 256 PNG listing icon and selected `./assets/logo.png` for both host packages. The current icon is retained; no dark icon or brand-color overrides are set.
 - The setup skill uses the separate official Shopify AI Toolkit for full Shopify-specific operation and explains how to continue with equivalent verified evidence where available.
 - Country targeting is set to all supported countries for OpenAI with `publication.countries: []`. Claude's documented plugin manifest has no per-plugin country field; if the directory portal presents a target setting, select all supported countries there.
-- The site draft places the overview at `/skill-mix` and support at `/skill-mix#support`. The former overview/support URLs redirect and the current Privacy and Terms anchors remain in use. Update only the relevant English legal copy in the current Sanity records after review.
-- The Toolkit support page links to the site's existing contact action. The Privacy section describes the local package and the host/provider data handling that depends on the user's setup.
+- The website serves the overview at `/skill-mix` and uses the shared footer contact at `/skill-mix#contact-support`. Keep the current Privacy and Terms anchors in listing metadata.
+- The Privacy section describes the local package and the data handling of hosts and providers used in the user's setup.
 
 `plugin.json` owns the release identity. `scripts/build.ts` produces the Claude and OpenAI layouts. The Git marketplace publishes those exact versioned layouts from the verified GitHub Release under `plugins/claude` and `plugins/openai`. Use [the OpenAI listing draft](listing-draft.json) when preparing a separate skills-only upload from the release source.
 
@@ -25,7 +25,7 @@ Use the [GitHub releases](https://github.com/res-sky/skill-mix/releases) index a
 
 1. Do not treat package validation as store approval. Complete the external portal checks and resolve every platform finding before submitting.
 2. For Claude, validate the [Claude Directory build](#claude-directory-build) in the official portal. Use the public `res-sky/skill-mix` repository and the immutable bundle tag for the version under review.
-3. Review and publish the source-owned overview and support pages. Apply the Toolkit sections to the current English Privacy and Terms records in Sanity, preserving other draft content and heading anchors. Verify those public destinations before adding their HTTPS URLs to the listing metadata. OpenAI makes the URL fields optional for a skills-only ZIP and requires a published, applicable privacy policy and a support contact.
+3. Verify the public overview, shared footer contact, and current English Privacy and Terms anchors before using the listing URLs.
 4. Verify the publisher identity in each platform account. **Mix Systems** is the chosen display name; its profile verification is not established by the package.
 5. Prepare the OpenAI public ZIP with the approved shorter title, public release notes, and skills-only metadata in the listing draft. Keep `requires_local_executor: true` and verify the workflows on ChatGPT Desktop. If the portal rejects the flag, contact an OpenAI representative for the submitting organization. Confirm availability in all supported countries in the portal.
 6. Run the platform-specific validation and skill/security scans, resolve findings, complete required attestations, and publish only after approval. Claude's directory and OpenAI's shared ChatGPT/Codex directory have separate submissions; approval in one does not carry to the other.
@@ -34,7 +34,7 @@ This plugin itself does not process payments or make purchases. It has no MCP re
 
 ## Confirmed publishing routes
 
-- **OpenAI and Codex:** The OpenAI plugin directory is shared by ChatGPT and Codex. The skills-only archive needs no MCP demo, test cases, or reviewer credentials, and current ZIP guidance permits the four listing URL fields to be omitted. The Directory still requires a clear, published privacy policy, and the package requires portal identity checks, skill scans, any local-execution eligibility, and required attestations. Website and support links can be added after their pages are published and verified.
+- **OpenAI and Codex:** The OpenAI plugin directory is shared by ChatGPT and Codex. The skills-only archive needs no MCP demo, test cases, or reviewer credentials, and current ZIP guidance permits the four listing URL fields to be omitted. The Directory still requires a clear, published privacy policy, and the package requires portal identity checks, skill scans, any local-execution eligibility, and required attestations.
 - **Claude:** Use the reviewed Directory bundle at the root of its tag in the existing repository. Use the paid Claude account or authorized organization that should own the listing. [Claude directory submission](https://claude.com/docs/plugins/submit)
 
 The official platform references used for this preparation are [OpenAI package and submission guidance](https://developers.openai.com/plugins/build/plugins), [OpenAI submission requirements](https://developers.openai.com/plugins/deploy/submission-errors), [submitting Claude Code skills to OpenAI](https://developers.openai.com/plugins/guides/submit-claude-plugin), [Claude plugin publishing](https://code.claude.com/docs/en/plugins/publish), and [Anthropic's plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist).
