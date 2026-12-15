@@ -12,7 +12,13 @@ assert(repository && tag && commit && scratch);
 const { directoryId } = releaseIdentity(tag);
 const release = path.join(scratch, 'claude-directory-release');
 const bundle = path.join(scratch, 'claude-directory-bundle');
-const receipt = await stageMarketplace({ repository, tag, commit, destination: release });
+const receipt = await stageMarketplace({
+  repository,
+  tag,
+  commit,
+  destination: release,
+  archiveDirectory: path.join(release, 'archives'),
+});
 const { sha256, files, skills } = await buildClaudeDirectory({
   tag,
   source: path.join(release, 'plugins/claude'),

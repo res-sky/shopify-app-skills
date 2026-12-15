@@ -4,11 +4,11 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { BuildClaudeDirectory } from './build-claude-directory.types.ts';
-import { CLAUDE_DIRECTORY_MANIFEST, STABLE_VERSION } from './claude-directory.constants.ts';
+import { CLAUDE_DIRECTORY_MANIFEST } from './claude-directory.constants.ts';
 import { ROOT } from './lib.constants.ts';
 import { filesIn, json, skillsIn } from './lib.ts';
 import { releaseIdentity } from './release-identity.ts';
-import { RELEASE_BASELINE_TAG } from './release.constants.ts';
+import { RELEASE_BASELINE_TAG, STABLE_VERSION } from './release.constants.ts';
 
 // Preserve the reviewed ZIP headers, ordering and compression.
 const writeZip = `import pathlib,sys,zipfile

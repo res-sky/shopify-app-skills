@@ -23,6 +23,7 @@ export type StageMarketplaceParams = {
   tag: string;
   commit: string;
   destination: string;
+  archiveDirectory?: string;
 };
 
 export type StageMarketplace = (params: StageMarketplaceParams) => Promise<DistributionReceipt>;

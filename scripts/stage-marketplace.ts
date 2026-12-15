@@ -45,7 +45,13 @@ const verifyPackage = async ({ host, bytes, version, packageId, destination, ski
   assert.deepEqual((await skillsIn(root)).map((skill) => skill.name).sort(), [...skills].sort());
 };
 
-export const stageMarketplace: StageMarketplace = async ({ repository, tag, commit, destination }) => {
+export const stageMarketplace: StageMarketplace = async ({
+  repository,
+  tag,
+  commit,
+  destination,
+  archiveDirectory,
+}) => {
   assert.match(repository, /^[\w.-]+\/[\w.-]+$/);
   assert.match(tag, /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
   assert.match(commit, /^[a-f0-9]{40}$/);
@@ -75,12 +81,14 @@ export const stageMarketplace: StageMarketplace = async ({ repository, tag, comm
   const inventory: ReleaseArchive[] = JSON.parse(download(RELEASE_CHECKSUM_FILE).toString());
   assert.deepEqual(inventory.map(({ host }) => host).sort(), [...PACKAGE_HOSTS].sort());
   await mkdir(destination);
+  if (archiveDirectory) await mkdir(archiveDirectory);
   for (const { host, filename, bytes, sha256: digest, skills } of inventory) {
     assert.equal(filename, `${packageId}-${host}-${version}.zip`);
     const archive = download(filename);
     assert.equal(archive.length, bytes, filename);
     assert.equal(sha256(archive), digest, filename);
     await verifyPackage({ host, bytes: archive, version, packageId, destination, skills });
+    if (archiveDirectory) await writeFile(path.join(archiveDirectory, filename), archive);
   }
 
   const writeCatalog = async (relative: string, catalog: object) => {

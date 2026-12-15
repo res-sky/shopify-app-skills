@@ -53,3 +53,9 @@ jobs:
           TAG: ${{ steps.source.outputs.tag }}
           COMMIT: ${{ steps.source.outputs.commit }}
           DIRECTORY_SHA256: ${{ steps.verify.outputs.sha256 }}
+      - name: Publish the two rolling GitHub releases
+        run: node scripts/publish-rolling-releases.ts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.source.outputs.tag }}
+          COMMIT: ${{ steps.source.outputs.commit }}

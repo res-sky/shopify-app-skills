@@ -46,3 +46,21 @@ The **Claude Directory** workflow runs after Release publishes or verifies the c
 For v0.3.3, CI requires the reviewed 52-file, 23-skill archive, SHA-256 `b28200706f7ce7f036a127c86a90699753c2ab1e43e6e472d9d50954aa2263b7`. The job prints the archive checksum and bundle commit. The bundle commit records the source release tag and commit. Both `claude-v0.3.3` and `claude-latest` initially point to that parentless commit. Later releases create a new immutable `claude-vX.Y.Z` tag and advance the rolling tag. The source `vX.Y.Z` tags and the Git marketplace use their own release flow.
 
 In the Claude portal, enter `res-sky/skill-mix`, use the repository root as the plugin path, and choose the immutable tag for the bundle under review. **Validate** should resolve the commit recorded by CI. The portal passed `claude-v0.3.3` at `5badbc9` under the renamed repository. Revalidate the first Skill Mix bundle separately before any submission. [Claude source validation](https://claude.com/docs/plugins/submit#enter-the-source-and-validate)
+
+### Rolling GitHub releases
+
+The Claude Directory workflow also maintains two published GitHub Release
+entries. Both link to the exact host ZIP and checksum inventory on the canonical
+stable release, which continues to own `/releases/latest`.
+
+- [Claude Latest](https://github.com/res-sky/skill-mix/releases/tag/claude-latest)
+  links to the ordinary Claude Code ZIP. Its Git tag points to the separate
+  Directory bundle, at the same commit as the immutable `claude-vX.Y.Z` tag.
+- [OpenAI Latest](https://github.com/res-sky/skill-mix/releases/tag/openai-latest)
+  links to the Codex ZIP. Its Git tag contains that verified package at the root.
+
+To backfill the entries or recover an interrupted alias update, run the
+[Claude Directory workflow](https://github.com/res-sky/skill-mix/actions/workflows/claude-directory.yml)
+on `main`. The repository must allow updates to the two rolling tags and
+release entries. The workflow uses the current published stable release. The
+version stays the same, and the run creates only GitHub release entries.
