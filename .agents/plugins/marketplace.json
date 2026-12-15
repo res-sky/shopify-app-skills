@@ -1,12 +1,12 @@
 {
   "name": "res-sky-private",
   "interface": {
-    "displayName": "Shopify App Engineering Toolkit"
+    "displayName": "Skill Mix"
   },
   "plugins": [
     {
-      "name": "shopify-app-skills",
-      "version": "0.1.3",
+      "name": "skill-mix",
+      "version": "0.3.3",
       "source": {
         "source": "local",
         "path": "./dist/openai"

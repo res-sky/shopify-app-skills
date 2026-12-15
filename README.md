@@ -1,6 +1,6 @@
-# Shopify App Engineering Toolkit
+# Skill Mix
 
-Shopify app development skills for coding agents. The package combines an end-to-end delivery workflow with focused guidance for admin and storefront UI, APIs, persistence, background jobs, caching, Shopify Functions, and tests.
+Shopify app development skills by Mix Systems. The package combines an end-to-end delivery workflow with focused guidance for admin and storefront UI, APIs, persistence, background jobs, caching, Shopify Functions, and tests.
 
 ## Start with the task
 
@@ -24,7 +24,7 @@ The toolkit is independent of Shopify, OpenAI, and Anthropic. It does not claim 
 
 ## Install
 
-Register the `mix-systems` Git marketplace from `chore/plugin-marketplace` and install `shopify-app-skills@mix-systems` in Claude Code or Codex. The generated branch contains the verified release packages. See the [Git marketplace commands](docs/installation.md#git-marketplace-installation) and [GitHub releases](https://github.com/res-sky/shopify-app-skills/releases) for standalone packages and checksums.
+Register the `mix-systems` Git marketplace from `chore/plugin-marketplace` and install the plugin ID published in that catalog. v0.3.3 uses `shopify-app-skills@mix-systems`; the first Skill Mix release will use `skill-mix@mix-systems`. See the [Git marketplace commands](docs/installation.md#git-marketplace-installation) and [GitHub releases](https://github.com/res-sky/skill-mix/releases) for standalone packages and checksums.
 
 ## Build and validate
 
@@ -42,6 +42,6 @@ To update the development runtime, edit `.nvmrc`. For a pnpm upgrade, update `pa
 
 Node runs the authoring `.ts` scripts directly. `pnpm run typecheck` checks them with TypeScript, and `pnpm run check` runs that check before building and testing. Both release archives ship the setup probe compiled to `skills/setup/scripts/doctor.js` with its own ESM package scope.
 
-The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Those directories use the same skills and stable technical identifier, `shopify-app-skills`.
+The generated `dist/claude/` package is prepared for a Claude Code plugin repository. `dist/openai/` is the portable package for the OpenAI plugin directory shared by ChatGPT and Codex. Both layouts use the same skills and the new technical identifier, `skill-mix`.
 
 See [validation evidence](docs/validation.md), [evaluation scenarios](docs/forward-test.md), [semantic releases](docs/releasing.md), and [release preparation](publication/README.md) for current checks and the remaining account and publication steps.

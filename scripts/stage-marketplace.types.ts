@@ -31,6 +31,7 @@ export type VerifyPackageParams = {
   host: PackageHost;
   bytes: Buffer;
   version: string;
+  packageId: string;
   destination: string;
   skills: string[];
 };

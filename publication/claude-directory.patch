@@ -1,11 +1,12 @@
+--- a/NOTICE.md
++++ b/NOTICE.md
+@@ -4,3 +4,3 @@
+
+-The setup skill can run its bundled read-only probe when invoked. That probe reads the selected project's `package.json` and runs local command version checks with Shopify CLI analytics and update notifications disabled. It makes no direct network request and sends no result to Mix Systems. The remaining skills provide instructions; any repository edits, command execution, browsing, or connected Shopify access happen through the user's host agent and its permissions.
++The Claude Directory setup skill uses read-only project inspection and user-confirmed command versions. The bundle has no packaged executable or network service. Repository operations and use of connected Shopify capabilities happen through the user's host agent and its permissions.
+
 --- a/README.md
 +++ b/README.md
-@@ -1,4 +1,4 @@
--# Shopify App Engineering Toolkit
-+# Mix Systems App Engineering Toolkit
-
- Shopify app development workflows for coding agents, from a first authenticated feature through implementation, testing and launch. The toolkit follows the project's existing stack, including React Router, Remix and other supported Shopify integrations.
-
 @@ -8,7 +8,7 @@
 
  Use **admin-graphql** for Admin API work, **app-editions** for feature access and cohorts, and **app-billing** for Shopify App Pricing or existing Billing API plans. Domain skills cover admin interfaces, storefronts, theme extensions, data, webhooks, and Shopify Functions for discounts, cart validation, cart transforms and other supported targets.
@@ -24,20 +25,6 @@
 
  The toolkit is independent of Shopify and is not sponsored or endorsed by Shopify, OpenAI, or Anthropic. Its references point to canonical platform documentation; check the target project's supported versions and verify changes in its own environment.
 
---- a/references/app-launch.md
-+++ b/references/app-launch.md
-@@ -28,8 +28,9 @@
- rules. Confirm authorised dev-store billing, scope and activation behaviour.
-
- Use CI to run repository checks and prevent a mismatched app/configuration.
--Secure deploy credentials and restrict release events to intended branches and
--environments. Record source SHA, host build, Shopify version, effective API
-+Keep deployment authentication in the project’s approved provider workflow.
-+Confirm the assigned identity and scope without retrieving or sharing secret
-+values. Restrict release events to the intended branches and environments. Record source SHA, host build, Shopify version, effective API
- versions, migrations, tests, and observed app/store state. Include minimum
- operational evidence for launch risks such as authentication failures, queue
- backlogs and sync errors. Repository release, Shopify deployment and App Store
 --- a/references/toolkit.md
 +++ b/references/toolkit.md
 @@ -9,8 +9,7 @@
@@ -108,15 +95,17 @@
 
  If ready, continue without a setup question. Otherwise distinguish missing installation, disabled/unloaded integration, unsupported capability, and transient failure. Offer manual or authorized assisted official setup. Preserve the exact install scope and existing authorization.
 
---- a/NOTICE.md
-+++ b/NOTICE.md
-@@ -1,7 +1,7 @@
- # Provenance
+--- a/references/app-launch.md
++++ b/references/app-launch.md
+@@ -28,8 +28,9 @@
+ rules. Confirm authorised dev-store billing, scope and activation behaviour.
 
--The workflows and reference material were authored for the Shopify App Engineering Toolkit. Shopify's documentation and official Shopify AI Toolkit remain the sources of Shopify platform contracts. The package does not vendor the Shopify AI Toolkit, Shopify SDKs, third-party plugins, credentials, or private project policy files.
-+The workflows and reference material were authored by Mix Systems for Shopify app development. Shopify's documentation and official Shopify AI Toolkit remain the sources of Shopify platform contracts. The package does not vendor the Shopify AI Toolkit, Shopify SDKs, third-party plugins, credentials, or private project policy files.
-
--The setup skill can run its bundled read-only probe when invoked. That probe reads the selected project's `package.json` and runs local command version checks with Shopify CLI analytics and update notifications disabled. It makes no direct network request and sends no result to Mix Systems. The remaining skills provide instructions; any repository edits, command execution, browsing, or connected Shopify access happen through the user's host agent and its permissions.
-+The Claude Directory setup skill uses read-only project inspection and user-confirmed command versions. The bundle has no packaged executable or network service. Repository operations and use of connected Shopify capabilities happen through the user's host agent and its permissions.
-
- Shopify, OpenAI, and Anthropic names and marks belong to their respective owners. This independent developer toolkit does not claim affiliation with or endorsement by them. The MIT License applies only to materials in this package owned by RES SKY LTD; third-party tools, APIs, documentation, and marks remain subject to their owners' terms.
+ Use CI to run repository checks and prevent a mismatched app/configuration.
+-Secure deploy credentials and restrict release events to intended branches and
+-environments. Record source SHA, host build, Shopify version, effective API
++Keep deployment authentication in the project’s approved provider workflow.
++Confirm the assigned identity and scope without retrieving or sharing secret
++values. Restrict release events to the intended branches and environments. Record source SHA, host build, Shopify version, effective API
+ versions, migrations, tests, and observed app/store state. Include minimum
+ operational evidence for launch risks such as authentication failures, queue
+ backlogs and sync errors. Repository release, Shopify deployment and App Store

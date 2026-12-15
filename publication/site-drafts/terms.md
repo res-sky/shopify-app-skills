@@ -1,12 +1,11 @@
-# Shopify App Engineering Toolkit terms
+# Skill Mix terms
 
-Scope notes for the Shopify App Engineering Toolkit section in the existing
-Terms page. This page and its Toolkit section are not published. The exact
-listing URL must be verified after the website release.
+Scope notes for the Skill Mix section of the existing Terms page. The renamed
+copy is a review draft. Its anchor stays unchanged.
 
 ## Provider and product
 
-RES SKY provides the Shopify App Engineering Toolkit, a package of development
+RES SKY provides Skill Mix, a package of development
 workflows and supporting files for compatible coding-agent environments. The
 package does not itself provide a hosted Shopify app, merchant subscription,
 app-store listing approval or permission to act on a store.
@@ -18,7 +17,7 @@ Discount Mixer.
 
 The released package uses the MIT License with
 `Copyright (c) 2026 RES SKY LTD`. The website should link the published license
-and accurately describe its permissions and conditions. The Toolkit section
+and accurately describe its permissions and conditions. The Skill Mix section
 preserves the rights granted by the package license.
 
 ## Development workflow boundaries

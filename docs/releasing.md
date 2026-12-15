@@ -58,7 +58,7 @@ The workflow guard uses the GitHub repository ID so it survives a repository
 rename. Semantic Release uses the checkout's `origin`, and recovery uses the
 runner's `GITHUB_REPOSITORY`.
 
-Use `pnpm run release:dry-run` with `GITHUB_REPOSITORY=res-sky/shopify-app-skills`
+Use `pnpm run release:dry-run` with `GITHUB_REPOSITORY=res-sky/skill-mix`
 and authenticated `GH_TOKEN` or `GITHUB_TOKEN` to preview the release decision
 and notes, including PR labels. `pnpm run package` builds the two local archives
 without creating a GitHub Release.

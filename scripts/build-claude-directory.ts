@@ -4,10 +4,11 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { BuildClaudeDirectory } from './build-claude-directory.types.ts';
-import { CLAUDE_DIRECTORY_MANIFEST, CLAUDE_DIRECTORY_PLUGIN, STABLE_VERSION } from './claude-directory.constants.ts';
+import { CLAUDE_DIRECTORY_MANIFEST, STABLE_VERSION } from './claude-directory.constants.ts';
 import { ROOT } from './lib.constants.ts';
 import { filesIn, json, skillsIn } from './lib.ts';
-import { MARKETPLACE_PLUGIN } from './marketplace.constants.ts';
+import { releaseIdentity } from './release-identity.ts';
+import { RELEASE_BASELINE_TAG } from './release.constants.ts';
 
 // Preserve the reviewed ZIP headers, ordering and compression.
 const writeZip = `import pathlib,sys,zipfile
@@ -23,8 +24,10 @@ with zipfile.ZipFile(sys.argv[2], 'x') as archive:
 export const buildClaudeDirectory: BuildClaudeDirectory = async ({ source, bundle, archive, tag }) => {
   const version = tag.slice(1);
   assert(tag.startsWith('v') && STABLE_VERSION.test(version), 'Expected a stable source release tag.');
+  const { packageId, packageTitle, directoryId, directoryTitle } = releaseIdentity(tag);
   const manifest = await json<Record<string, unknown>>(path.join(source, CLAUDE_DIRECTORY_MANIFEST));
-  assert.equal(manifest.name, MARKETPLACE_PLUGIN);
+  assert.equal(manifest.name, packageId);
+  assert.equal(manifest.displayName, packageTitle);
   assert.equal(manifest.version, version);
   assert.equal(manifest.icon, './assets/logo.png');
   const manifestKeys = ['name', 'displayName', 'version', 'description', 'author', 'license', 'icon', 'keywords'];
@@ -39,8 +42,19 @@ export const buildClaudeDirectory: BuildClaudeDirectory = async ({ source, bundl
     cwd: bundle,
     stdio: 'inherit',
   });
-  manifest.name = CLAUDE_DIRECTORY_PLUGIN;
-  manifest.displayName = 'Mix Systems App Engineering Toolkit';
+  const readme = path.join(bundle, 'README.md');
+  const sourceReadme = await readFile(readme, 'utf8');
+  const heading = `# ${packageTitle}\n`;
+  assert(sourceReadme.startsWith(heading), 'Expected the release title in the package README.');
+  await writeFile(readme, `# ${directoryTitle}\n${sourceReadme.slice(heading.length)}`);
+  const notice = path.join(bundle, 'NOTICE.md');
+  const sourceNotice = await readFile(notice, 'utf8');
+  const provenance =
+    tag === RELEASE_BASELINE_TAG ? `authored for the ${packageTitle}.` : `authored for ${packageTitle}.`;
+  assert(sourceNotice.includes(provenance), 'Expected the release title in the provenance notice.');
+  await writeFile(notice, sourceNotice.replace(provenance, 'authored by Mix Systems for Shopify app development.'));
+  manifest.name = directoryId;
+  manifest.displayName = directoryTitle;
   delete manifest.icon;
   await writeFile(path.join(bundle, CLAUDE_DIRECTORY_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   await rename(path.join(bundle, 'assets/logo.png'), path.join(bundle, '.claude-plugin/icon.png'));

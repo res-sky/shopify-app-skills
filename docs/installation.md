@@ -1,10 +1,9 @@
 # Installed-host verification
 
-Releases built with the `shopify-app-skills` plugin ID install as a new plugin.
-Use the ZIP attached to the intended release and select `shopify-app-skills`
-in your host. The skill IDs are unchanged, and their invocations use the new
-namespace, such as `shopify-app-skills:setup`. Earlier releases are still
-available under the `res-sky-shopify` ID.
+Use the plugin ID in the manifest of the release you install. The published
+v0.3.3 archives use `shopify-app-skills`. The first Skill Mix release will use
+`skill-mix`; the skill IDs stay the same, so `shopify-app-skills:setup` becomes
+`skill-mix:setup`. Earlier archived releases may use `res-sky-shopify`.
 
 See the [published v0.2.0 pilot checks](validation.md#published-v020-pilot-on-13-december-2026)
 for the latest evidence under the earlier identity.
@@ -65,14 +64,18 @@ plugin upload or public submission occurred. Public metadata preparation lives
 in [publication](../publication/README.md).
 ## Git marketplace installation
 
-Register the `mix-systems` marketplace from `res-sky/shopify-app-skills` once.
+Register the `mix-systems` marketplace from `res-sky/skill-mix` once.
 Use the `chore/plugin-marketplace` branch, which contains the exact released
 packages. Access follows the repository's GitHub visibility and permissions.
+The commands below install the currently published v0.3.3. After the first
+Skill Mix release is listed in the catalog, refresh the marketplace and install
+`skill-mix@mix-systems` as a new plugin in each host. Start a fresh session and
+use the new namespace. The GitHub release ZIPs remain available to pin v0.3.3.
 
 **Claude Code**
 
 ```sh
-claude plugin marketplace add 'res-sky/shopify-app-skills#chore/plugin-marketplace'
+claude plugin marketplace add 'res-sky/skill-mix#chore/plugin-marketplace'
 claude plugin install shopify-app-skills@mix-systems
 ```
 
@@ -84,7 +87,7 @@ or run `claude plugin marketplace update mix-systems` and then
 **Codex**
 
 ```sh
-codex plugin marketplace add res-sky/shopify-app-skills --ref chore/plugin-marketplace
+codex plugin marketplace add res-sky/skill-mix --ref chore/plugin-marketplace
 codex plugin add shopify-app-skills@mix-systems
 ```
 

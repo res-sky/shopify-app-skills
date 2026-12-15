@@ -84,7 +84,7 @@ const publish = async (directory: string, repository: string) => {
       tree,
       ...(parent ? ['-p', parent] : []),
       '-m',
-      `Publish Shopify App Skills ${receipt.tag}`,
+      `Publish marketplace ${receipt.tag}`,
     );
     git('push', 'origin', `${commit}:${ref}`);
     console.log(`Published ${receipt.tag} to ${MARKETPLACE_BRANCH} at ${commit}.`);

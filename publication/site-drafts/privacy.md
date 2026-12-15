@@ -1,12 +1,11 @@
-# Shopify App Engineering Toolkit privacy
+# Skill Mix privacy
 
-Technical scope notes for the Shopify App Engineering Toolkit section in the
-existing Privacy page. This page and its Toolkit section are not published. The
-exact listing URL must be verified after the website release.
+Technical scope notes for the Skill Mix section of the existing Privacy page.
+The renamed copy is a review draft. Its anchor stays unchanged.
 
 ## Provider and scope
 
-RES SKY provides the Shopify App Engineering Toolkit under the Mix Systems
+RES SKY provides Skill Mix under the Mix Systems
 commercial name. The page covers the package and its host/connected-tool data
 handling. It links to the existing site-wide privacy policy for website and
 cookie practices; do not repeat support contact instructions on this page.
@@ -36,7 +35,7 @@ website policy continues to cover the website, cookies and Discount Mixer.
 
 The domain's existing privacy policy describes the merchant app, technical and
 usage data, consent for non-essential cookies, support correspondence and
-privacy requests. The Developer Toolkit notice links to that policy for website
+privacy requests. The Skill Mix notice links to that policy for website
 visits and cookie choices rather than duplicating those practices. Verify the
 policy accurately describes the shared website shell and its consent behavior.
 
@@ -51,7 +50,7 @@ visitors generate no personal data.
 - An accurate effective date and update process when the policy is published.
 
 The global footer remains the support entry point. Do not add a support email or
-support-contact instructions to the Developer Toolkit privacy page.
+support-contact instructions to the Skill Mix privacy section.
 
 Do not import subscription data flows or retention promises from the merchant
 app merely to complete a form. Link the final website/cookie policy where

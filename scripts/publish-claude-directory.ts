@@ -3,15 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  CLAUDE_DIRECTORY_LATEST,
-  CLAUDE_DIRECTORY_MANIFEST,
-  CLAUDE_DIRECTORY_PLUGIN,
-  STABLE_VERSION,
-} from './claude-directory.constants.ts';
+import { CLAUDE_DIRECTORY_LATEST, CLAUDE_DIRECTORY_MANIFEST, STABLE_VERSION } from './claude-directory.constants.ts';
 import { ROOT } from './lib.constants.ts';
 import { filesIn, json } from './lib.ts';
 import type { GitParams, PublishClaudeDirectory } from './publish-claude-directory.types.ts';
+import { releaseIdentity } from './release-identity.ts';
 import { RELEASE_BRANCH, TOOLKIT_REPOSITORY_ID } from './release.constants.ts';
 
 const compareArchives = `import hashlib,io,pathlib,sys,tarfile,zipfile
@@ -55,7 +51,7 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
   assert.match(sourceCommit, /^[a-f0-9]{40}$/);
   assert.match(zipSha256, /^[a-f0-9]{64}$/);
   const manifest = await json<{ name: string; version: string }>(path.join(bundle, CLAUDE_DIRECTORY_MANIFEST));
-  assert.equal(manifest.name, CLAUDE_DIRECTORY_PLUGIN);
+  assert.equal(manifest.name, releaseIdentity(tag).directoryId);
   assert.equal(manifest.version, version);
   const git = ({ args, env, input }: GitParams) =>
     execFileSync('git', args, {
@@ -122,7 +118,8 @@ export const publishClaudeDirectory: PublishClaudeDirectory = async ({
         'Claude latest changed during publication. Rerun.',
       );
       const current = JSON.parse(git({ args: ['show', `${latest}:${CLAUDE_DIRECTORY_MANIFEST}`] }));
-      assert(current.name === CLAUDE_DIRECTORY_PLUGIN && STABLE_VERSION.test(current.version));
+      assert(typeof current.version === 'string' && STABLE_VERSION.test(current.version));
+      assert.equal(current.name, releaseIdentity(`v${current.version}`).directoryId);
       const currentRef = versionedRef(current.version);
       assert.equal(remoteRefs([currentRef]).get(currentRef), latest, 'Claude latest must match a versioned tag.');
       const order = compareVersions(version, current.version);

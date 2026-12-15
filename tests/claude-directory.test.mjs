@@ -40,7 +40,7 @@ const fixture = async (context) => {
     await mkdir(path.join(bundle, '.claude-plugin'), { recursive: true });
     await writeFile(
       path.join(bundle, CLAUDE_DIRECTORY_MANIFEST),
-      JSON.stringify({ name: 'mix-systems-app-engineering', version }),
+      JSON.stringify({ name: version === '0.3.3' ? 'mix-systems-app-engineering' : 'skill-mix', version }),
     );
     await writeFile(path.join(bundle, 'README.md'), `# ${label}\n`);
     execFileSync(

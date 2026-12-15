@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "shopify-app-skills",
+  "name": "skill-mix",
   "version": "0.3.3",
   "description": "Shopify app development workflows for coding agents, from setup and feature development through testing and launch.",
   "author": { "name": "Mix Systems" },
@@ -11,7 +11,7 @@
       "requires_local_executor": true,
       "onboardingSkill": "./skills/setup/SKILL.md",
       "interface": {
-        "displayName": "Shopify App Engineering Toolkit",
+        "displayName": "Skill Mix",
         "shortDescription": "Shopify app development skills",
         "longDescription": "Build and maintain Shopify apps from the first authenticated feature through launch. Work with React Router, Remix, or your existing Shopify integration. Use focused workflows for Admin GraphQL, Polaris and App Bridge, app editions and feature entitlements, Shopify App Pricing and Billing API integrations, storefront widgets and theme extensions, webhooks, and Shopify Functions including discounts and checkout validation. Verify changes with repository, browser and development-store checks. The toolkit contains coding-agent instructions and a local command probe. Shopify documentation, schemas and platform validation come from the separate official Shopify AI Toolkit and applicable project tooling. Project changes, commands and external lookups use your host agent's permissions.",
         "developerName": "Mix Systems",
